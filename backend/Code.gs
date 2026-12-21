@@ -90,7 +90,7 @@ function auth(initData) {
   const name = [tu.first_name, tu.last_name].filter(Boolean).join(' ') || tu.username || String(tu.id);
 
   const sh = ss().getSheetByName('Users');
-  const rows = sh.getDataRange().getValues().slice(1);
+  const rows = sh.getDataRange().getValues().slice(1).filter(x => String(x[0]).trim()); // ignore blank checkbox rows
   if (!rows.length) { // the first person to open the app becomes admin
     sh.appendRow([String(tu.id), name, 'admin', '', true, new Date()]);
     return { id: tu.id, name, role: 'admin', outlet: '' };

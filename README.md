@@ -56,13 +56,11 @@ Until `API_URL` is set, the page works as a local demo where an uploaded workboo
    in the bot chat. (Optional: @BotFather → `/newapp` to also get a t.me direct link.)
 6. **Become admin.** Open the bot and tap Sales. The first person to open the
    app is made admin automatically.
-7. **Add the team.** Each person opens the bot once; the app shows them their
-   Telegram ID. Add a row per person in the Users sheet:
-   `telegram_id | name | role (admin/manager/staff) | outlet (exact name, for staff) | active ✓`.
-   Outlet names: St. Kampuchea Krum, Koh Norea, Vimean Ekreach, Chouk Meas,
-   Toul Kork (Physical), Siem Reap, Krong Takhmau, Chroy Changvar, Veng Sreng,
-   Angkor Phnom Penh, Chbar Ampov, Chamkar Doung, Stop Bokor,
-   St. 271 Wat Sansom Kosal, Online.
+7. **Add the team.** Each person opens the bot and taps Sales. Their request is saved
+   automatically (name, @username, Telegram ID) and every admin gets a Telegram message.
+   Approve them in the app: tap your name → **Team members** → choose a role
+   (and outlet for staff) → tick Active → Save. They get a "you now have access" message.
+   (You can also edit the Users sheet directly.)
 8. **Group alerts (optional).** Add the bot to your management group, get the
    group's chat id (e.g. with @RawDataBot or from `getUpdates`), save it as the
    `REPORT_CHAT_ID` script property, and run `installTriggers` for a 9 PM daily

@@ -64,7 +64,7 @@ async function load(quiet) {
   try {
     if (LIVE) {
       const j = await api('bootstrap');
-      S.me = j.me; S.snap = j.snapshot; S.entries = j.entries || []; S.issues = j.issues || [];
+      S.me = j.me; S.snap = j.snapshot; S.entries = j.entries || []; S.issues = j.issues || []; S.users = j.users || [];
     } else {
       S.snap = store.get('demo.snap', null) || window.DEMO_SNAPSHOT || null;
       const role = store.get('demo.role', 'admin');
@@ -78,7 +78,8 @@ async function load(quiet) {
   render();
 }
 async function save(kind, payload) {
-  if (LIVE) { const j = await api(kind, payload); S.entries = j.entries || S.entries; S.issues = j.issues || S.issues; if (j.snapshot) S.snap = j.snapshot; return; }
+  if (LIVE) { const j = await api(kind, payload); S.entries = j.entries || S.entries; S.issues = j.issues || S.issues; if (j.users) S.users = j.users; if (j.snapshot) S.snap = j.snapshot; return; }
+  if (kind === 'updateUser') throw new Error('Team members are managed in the live app.');
   const db = store.get('demo.db', { entries: [], issues: [] });
   const stamp = new Date().toISOString();
   if (kind === 'addDaily') {
@@ -325,7 +326,8 @@ function vIssues() {
 /* account / data sheet */
 function accountSheet() {
   const s = S.snap, me = S.me;
-  openSheet('Account and data', `
+  if (!s) return;
+  openSheet('Account and data', `${me.role === 'admin' && LIVE ? teamMembers() : ''}
   <section class="card"><h2>${esc(me.name)}</h2><p class="sub">Role: ${esc(me.role)}${me.outlet ? ' · ' + esc(me.outlet) : ''}${me.id ? ' · Telegram ID ' + esc(me.id) : ''}</p>
     ${LIVE ? `<p class="sub">Connected to the team database. Data refreshes every minute while the app is open.</p>` : `<p class="sub">Demo mode: sample data from the December dashboard workbook. Reports and challenges you add stay on this device.${CFG.API_URL && !IN_TG ? ' Open the app from the Telegram bot to use live data.' : ''}</p>
     <label class="f">Preview as<select id="demo_role">${['admin', 'manager', 'staff'].map(r => `<option${r === me.role ? ' selected' : ''}>${r}</option>`).join('')}</select></label>
@@ -334,6 +336,15 @@ function accountSheet() {
     ${canManage() ? `<p class="sub">To update, paste the new POS exports into the dashboard workbook as usual, save it, then choose it here.</p>
     <label class="btn" style="display:grid;place-items:center" for="xfile">Upload dashboard workbook (.xlsx)</label><input type="file" id="xfile" accept=".xlsx,.xlsm,.xls" hidden>
     <p class="sub" id="xstat" style="margin-top:8px"></p>` : '<p class="sub">Managers upload new POS data.</p>'}</section>`);
+}
+function teamMembers() {
+  const us = (S.users || []).slice().sort((a, b) => (a.active - b.active) || a.name.localeCompare(b.name));
+  const pend = us.filter(u => !u.active).length;
+  return `<section class="card"><h2>Team members</h2><p class="sub">${pend ? pend + ' waiting for approval. ' : ''}New people appear here when they first open the app. Choose a role (and outlet for staff), tick Active, then Save.</p>
+  <div class="list">${us.map(u => `<div class="item"><div class="h"><b>${esc(u.name)}</b>${tag(u.active ? ['Active', 'good'] : ['Waiting', 'warn'])}</div><small>Telegram ID ${esc(u.id)}</small>
+    <div class="grid2" style="margin-top:8px"><select id="ur_${esc(u.id)}" aria-label="Role"><option value="">No access</option>${['staff', 'manager', 'admin'].map(r => `<option${r === u.role ? ' selected' : ''}>${r}</option>`).join('')}</select>
+    <select id="uo_${esc(u.id)}" aria-label="Outlet"><option value="">All outlets</option>${S.snap.outlets.map(o => `<option${o.name === u.outlet ? ' selected' : ''}>${esc(o.name)}</option>`).join('')}</select></div>
+    <div class="h" style="margin-top:8px"><label style="display:flex;gap:8px;align-items:center;font-size:14px;min-height:44px"><input type="checkbox" id="ua_${esc(u.id)}"${u.active ? ' checked' : ''} style="width:20px;height:20px"> Active</label><button class="btn small" data-usave="${esc(u.id)}">Save</button></div></div>`).join('') || '<p class="empty">Nobody yet.</p>'}</div></section>`;
 }
 async function importFile(file) {
   const st = $('#xstat'); st.textContent = 'Reading ' + file.name + '…';
@@ -397,6 +408,13 @@ document.addEventListener('click', async e => {
   if (d.tsub) { S.teamSub = d.tsub; return render(); }
   if (d.ifil) { S.issueFilter = d.ifil; return render(); }
   if (t.id === 'demo_reset') { store.set('demo.db', null); store.set('demo.snap', null); closeSheet(); toast('Demo data reset'); return load(); }
+  if (d.usave) {
+    const id = d.usave, q = x => $('#' + x + '_' + CSS.escape(id));
+    t.disabled = true;
+    try { await save('updateUser', { id, role: q('ur').value, outlet: q('uo').value, active: q('ua').checked }); haptic('success'); toast('Saved'); accountSheet(); }
+    catch (err) { haptic('error'); toast(err.message); t.disabled = false; }
+    return;
+  }
   if (d.upd) {
     t.disabled = true;
     try { await save('updateIssue', { id: d.upd, status: $('#st_' + CSS.escape(d.upd)).value, action: $('#ac_' + CSS.escape(d.upd)).value.trim() }); haptic('success'); toast('Challenge updated'); render(); }

@@ -57,7 +57,8 @@ function doPost(e) {
     lock.waitLock(20000);
     try {
       switch (req.action) {
-        case 'bootstrap': return out(Object.assign({ ok: true, me, snapshot: readSnapshot() }, lists()));
+        case 'bootstrap': return out(Object.assign({ ok: true, me, snapshot: readSnapshot(), users: me.role === 'admin' ? users() : undefined }, lists()));
+        case 'updateUser': need(me, 'admin'); updateUser(me, req); return out({ ok: true, users: users() });
         case 'addDaily': addDaily(me, req); break;
         case 'addIssue': addIssue(me, req); break;
         case 'updateIssue': need(me, 'manager'); updateIssue(me, req); break;
@@ -92,12 +93,39 @@ function auth(initData) {
   const sh = ss().getSheetByName('Users');
   const rows = sh.getDataRange().getValues().slice(1).filter(x => String(x[0]).trim()); // ignore blank checkbox rows
   if (!rows.length) { // the first person to open the app becomes admin
-    sh.appendRow([String(tu.id), name, 'admin', '', true, new Date()]);
+    sh.getRange(2, 1, 1, 6).setValues([[String(tu.id), name, 'admin', '', true, new Date()]]);
     return { id: tu.id, name, role: 'admin', outlet: '' };
   }
-  const r = rows.find(x => String(x[0]) === String(tu.id));
-  if (!r || r[4] === false || !ROLES.includes(String(r[2]))) throw new Error(`You are not on the team list yet. Ask an admin to add Telegram ID ${tu.id} in the Users sheet.`);
+  const r = rows.find(x => String(x[0]).trim() === String(tu.id));
+  if (!r) { // first visit: record an access request and tell the admins
+    const label = name + (tu.username ? ' (@' + tu.username + ')' : '');
+    sh.getRange(firstEmptyRow(sh), 1, 1, 6).setValues([[String(tu.id), label, '', '', false, new Date()]]);
+    rows.filter(x => String(x[2]) === 'admin' && x[4] !== false).forEach(a => {
+      try { tg('sendMessage', { chat_id: String(a[0]), text: `🙋 New access request for Sales Center\n${label}\nTelegram ID ${tu.id}\nApprove it in the app: tap your name → Team members.` }); } catch (e) {}
+    });
+  }
+  if (!r || r[4] === false || !ROLES.includes(String(r[2]))) throw new Error(`Your access request has been sent to the admin. Open the app again once you are approved. (Telegram ID ${tu.id})`);
   return { id: tu.id, name: r[1] || name, role: String(r[2]), outlet: String(r[3] || '') };
+}
+
+function firstEmptyRow(sh) {
+  const a = sh.getRange(1, 1, Math.max(sh.getLastRow(), 1), 1).getValues();
+  for (let i = 1; i < a.length; i++) if (!String(a[i][0]).trim()) return i + 1;
+  return a.length + 1;
+}
+function users() {
+  return ss().getSheetByName('Users').getDataRange().getValues().slice(1).filter(x => String(x[0]).trim())
+    .map(x => ({ id: String(x[0]).trim(), name: String(x[1]), role: ROLES.includes(String(x[2])) ? String(x[2]) : '', outlet: String(x[3] || ''), active: x[4] !== false && ROLES.includes(String(x[2])) }));
+}
+function updateUser(me, r) {
+  const sh = ss().getSheetByName('Users'), v = sh.getDataRange().getValues();
+  const i = v.findIndex((x, k) => k > 0 && String(x[0]).trim() === String(r.id));
+  if (i < 1) throw new Error('User not found.');
+  const role = ROLES.includes(r.role) ? r.role : '';
+  if (String(r.id) === String(me.id) && role !== 'admin') throw new Error('You cannot remove your own admin role.');
+  sh.getRange(i + 1, 3, 1, 3).setValues([[role, clip(r.outlet, 80), !!(r.active && role)]]);
+  log(me, 'updateUser', r.id + ' ' + role + ' ' + (r.active ? 'active' : 'inactive'));
+  if (r.active && role) try { tg('sendMessage', { chat_id: String(r.id), text: '✅ You now have access to Sales Center. Tap the Sales button to open it.' }); } catch (e) {}
 }
 
 /* ---------------- data ---------------- */

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sales Center</title>
+<meta name="claude:search" content="A Telegram Mini App for a retail chain's sales team: a mobile dashboard of month-to-date sales against target by outlet, sales line, category, brand, day and hour, plus daily close reports and a log of sales challenges. Bright yellow headline card over a clean card layout with a bottom tab bar, like a sales KPI tracker or retail scorecard app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="styles.css">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+<header>
+  <div class="brand"><b>Sales Center</b><span id="period">Loading…</span></div>
+  <button class="chip-btn" id="acct" aria-label="Account and data"><span class="dot off" id="live"></span><span id="who"></span></button>
+</header>
+<main id="view"><div class="loading">Loading sales data…</div></main>
+<nav id="tabs" aria-label="Sections">
+  <a href="#overview" data-tab="overview"><svg viewBox="0 0 24 24"><path d="M3 12l9-8 9 8M5 10v10h14V10"/></svg>Overview</a>
+  <a href="#outlets" data-tab="outlets"><svg viewBox="0 0 24 24"><path d="M3 9l2-5h14l2 5M4 9v11h16V9M3 9h18M9 20v-6h6v6"/></svg>Outlets</a>
+  <a href="#products" data-tab="products"><svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8"/></svg>Products</a>
+  <a href="#trends" data-tab="trends"><svg viewBox="0 0 24 24"><path d="M3 20h18M6 16v-4M11 16V8M16 16v-6M21 4l-5 4"/></svg>Trends</a>
+  <a href="#team" data-tab="team"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM22 21v-2a4 4 0 00-3-3.9M16 3.1a4 4 0 010 7.8"/></svg>Team</a>
+</nav>
+<div id="sheet" hidden></div>
+<div id="toast" hidden role="status"></div>
+<script src="config.js"></script>
+<script src="parser.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

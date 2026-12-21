@@ -131,3 +131,4 @@ nav#tabs a[aria-current=page]{color:var(--ink)}
 .loading{padding:60px 20px;text-align:center;color:var(--hint)}
 @media(prefers-reduced-motion:no-preference){.bar i,.track i{transition:width .4s}}
 @media(max-width:600px){table{font-size:13px}}
+.hero .tag{background:#101418;color:#ffd84a}

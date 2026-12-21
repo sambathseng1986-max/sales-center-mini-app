@@ -40,7 +40,15 @@
     };
 
     /* ---------- Period ---------- */
-    const ds = sheet('Data Source', true);
+    // The product sheet is "Data Source" in the template; otherwise use any sheet with the POS product header.
+    let ds = sheet('Data Source');
+    const isHdr = r => r && str(r[1]) === 'Code' && /desc/i.test(str(r[3]));
+    if (!ds.some(isHdr)) {
+      warnings.length = 0;
+      const alt = wb.SheetNames.find(n => XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: true, defval: null, range: 0 }).slice(0, 12).some(isHdr));
+      if (!alt) throw new Error(`This file has no "Data Source" sheet with the POS product rows (#, Code, SCode, Description …). Sheets found: ${wb.SheetNames.join(', ')}. Upload the dashboard workbook (e.g. Sale_Dashboard_…_Template_Mini_App.xlsx).`);
+      ds = XLSX.utils.sheet_to_json(wb.Sheets[alt], { header: 1, raw: true, defval: null });
+    }
     let start = '', end = '';
     for (let i = 0; i < Math.min(ds.length, 4) && !start; i++) {
       const m = str(ds[i] && ds[i][0]).match(/(\d{4})-(\d{2})-(\d{2})\D+(\d{4})-(\d{2})-(\d{2})/);
@@ -61,7 +69,7 @@
     const period = { start, end, days, daysInMonth, month: em, year: ey, label: `${MONTHS[em - 1]} ${ey}` };
 
     /* ---------- Product sales (Data Source) ---------- */
-    let h = ds.findIndex(r => r && str(r[1]) === 'Code' && /desc/i.test(str(r[3])));
+    let h = ds.findIndex(isHdr);
     if (h < 0) throw new Error('Data Source header row (#, Code, SCode, Description …) not found.');
     const totals = { net: 0, gross: 0, disc: 0, qty: 0, skus: 0, freeSkus: 0 };
     const lineMap = {}, catMap = {}, brandMap = {}, cbMap = {}, prods = [];

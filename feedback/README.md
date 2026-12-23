@@ -7,6 +7,15 @@ it has its own bot, its own Google Sheet and its own backend, so customers can n
 **Try it:** open the page with `?demo` at the end. It runs on sample data, and the bar at the
 top lets you view it as a customer, outlet staff, a manager, top management or the admin.
 
+## Languages
+
+The whole app is in Khmer, English and Chinese (Simplified). Everyone starts in Khmer and switches with the
+menu at the top right; the choice is remembered. Telegram messages come in the language each person chose.
+Group messages are in Khmer unless the script property `GROUP_LANG` is `en` or `zh`.
+What customers and staff write is shown as they wrote it, not translated.
+
+All screen words are in `i18n.js`, and Telegram messages are in `backend/Code.gs` (`MSG` and `TEAM_MSG`).
+
 ## How a case moves
 
 | Status | Who moves it | What happens |
@@ -48,8 +57,8 @@ Customers never see staff names, internal comments, recorded actions, tasks or t
    Copy the URL ending in `/exec`.
 6. **Connect.** Put that URL in `config.js` as `API_URL`, and the bot link (`https://t.me/your_bot`) as `BOT_URL`.
 7. **Become the admin, before sharing the bot.** Open the bot, tap Feedback, scroll down and tap
-   **I work at Baby Outlet**. The first person to do this becomes the admin.
-8. **Add the team.** Colleagues do the same. You get a message, then approve them in the **Team** tab.
+   **ខ្ញុំធ្វើការនៅ Baby Outlet** (I work at Baby Outlet). The first person to do this becomes the admin.
+8. **Add the team.** Colleagues do the same. You get a message, then approve them in the **ក្រុម** (Team) tab.
 9. **Management group (optional).** Add the bot to the group and save the group's chat id as the
    `REPORT_CHAT_ID` script property. New cases, reopened cases and the 8 AM summary go there.
    Without it they go to each management member directly.
@@ -60,9 +69,12 @@ When `Code.gs` changes later: paste it again, then Deploy → Manage deployments
 
 Edit these tabs in the Google Sheet; the app picks the changes up on the next open.
 
-- **Outlets**: name, Khmer name (optional), active
-- **Categories**: name, Khmer name, department that handles it, target days, active
-- **Lists**: departments and problem topics (topics feed "Recurring problems")
+- **Outlets**: name, Khmer name, Chinese name, active
+- **Categories**: name, Khmer name, Chinese name, department that handles it, target days, active
+- **Departments**: name, Khmer name, Chinese name
+- **Topics**: name, Khmer name, Chinese name (topics feed "Recurring problems")
+
+Where a Khmer or Chinese name is empty, the first name is shown.
 
 Don't rename the tabs or the header row. Renaming an outlet or category does not rename it on old cases.
 
@@ -84,6 +96,7 @@ for the cashier desk.
 
 ```
 index.html  styles.css  app.js  config.js   the Mini App
+i18n.js                                     all screen words in Khmer, English and Chinese
 backend/Code.gs                             the backend (Google Apps Script)
 demo/                                       sample data; runs the real backend code in the browser
 tests/                                      node --test feedback/tests/backend.test.js

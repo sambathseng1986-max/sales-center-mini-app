@@ -7,6 +7,7 @@
  *   BOT_TOKEN       required. Token of the customer feedback bot, from @BotFather.
  *   WEBAPP_URL      required. The https address where feedback/index.html is hosted.
  *   REPORT_CHAT_ID  optional. Management group that gets new cases and the morning summary.
+ *   GROUP_LANG      optional. Language of the group messages: km (default), en or zh.
  */
 
 const TZ = 'Asia/Phnom_Penh';
@@ -15,10 +16,11 @@ const SHEETS = {
     'status', 'priority', 'department', 'owner_id', 'due', 'topic', 'updated_at', 'resolved_at', 'closed_at', 'rating', 'reopened'],
   Events: ['id', 'ref', 'at', 'kind', 'status', 'text', 'by', 'by_id'],
   Tasks: ['id', 'ref', 'at', 'text', 'assignee_id', 'due', 'done_at', 'by'],
-  Team: ['telegram_id', 'name', 'role', 'outlet', 'department', 'active', 'added_at'],
-  Outlets: ['outlet', 'outlet_km', 'active'],
-  Categories: ['category', 'category_km', 'department', 'target_days', 'active'],
-  Lists: ['department', 'topic'],
+  Team: ['telegram_id', 'name', 'role', 'outlet', 'department', 'active', 'added_at', 'lang'],
+  Outlets: ['outlet', 'outlet_km', 'outlet_zh', 'active'],
+  Categories: ['category', 'category_km', 'category_zh', 'department', 'target_days', 'active'],
+  Departments: ['department', 'department_km', 'department_zh'],
+  Topics: ['topic', 'topic_km', 'topic_zh'],
   Log: ['at', 'telegram_id', 'name', 'action', 'detail']
 };
 const STATUSES = ['New', 'Under Review', 'In Progress', 'Resolved', 'Closed'];
@@ -28,20 +30,26 @@ const TOP = ['management', 'top_management', 'admin'];
 
 /* Starting lists. After setup() they live in the Sheet, where they can be edited freely. */
 const SEED = {
-  Outlets: ['Toul Kork', 'Vimean Ekreach', 'St. Kampuchea Krum', 'St. 271 Wat Sansom Kosal', 'Chouk Meas', 'Chroy Changvar', 'Chbar Ampov',
-    'Chamkar Doung', 'Siem Reap', 'Krong Takhmau', 'Angkor Phnom Penh', 'Veng Sreng', 'Koh Norea', 'Stop Bokor', 'Online'].map(n => [n, '', true]),
+  Outlets: [['Toul Kork', 'ទួលគោក', '堆谷 (Toul Kork)'], ['Vimean Ekreach', 'វិមានឯករាជ្យ', '独立碑 (Vimean Ekreach)'], ['St. Kampuchea Krum', 'ផ្លូវកម្ពុជាក្រោម', ''],
+    ['St. 271 Wat Sansom Kosal', 'ផ្លូវ ២៧១ វត្តសន្សំកុសល', ''], ['Chouk Meas', 'ឈូកមាស', ''], ['Chroy Changvar', 'ជ្រោយចង្វារ', '水净华 (Chroy Changvar)'], ['Chbar Ampov', 'ច្បារអំពៅ', ''],
+    ['Chamkar Doung', 'ចំការដូង', ''], ['Siem Reap', 'សៀមរាប', '暹粒 (Siem Reap)'], ['Krong Takhmau', 'ក្រុងតាខ្មៅ', '大金欧 (Krong Takhmau)'], ['Angkor Phnom Penh', 'អង្គរភ្នំពេញ', ''],
+    ['Veng Sreng', 'វ៉េងស្រេង', ''], ['Koh Norea', 'កោះនរា', ''], ['Stop Bokor', 'ស្តុបបូកគោ', ''], ['Online', 'អនឡាញ', '网店 (Online)']].map(r => r.concat(true)),
   Categories: [
-    ['Suggestion', 'សំណូមពរ', 'Marketing', 14, true],
-    ['Compliment', 'ការសរសើរ', 'Operations', 7, true],
-    ['Complaint', 'ការត្អូញត្អែរ', 'Customer Service', 3, true],
-    ['Service Issue', 'បញ្ហាសេវាកម្ម', 'Operations', 3, true],
-    ['Product Issue', 'បញ្ហាផលិតផល', 'Purchasing', 3, true],
-    ['Other', 'ផ្សេងៗ', 'Customer Service', 7, true]
+    ['Suggestion', 'សំណូមពរ', '建议', 'Marketing', 14, true],
+    ['Compliment', 'ការសរសើរ', '表扬', 'Operations', 7, true],
+    ['Complaint', 'ការត្អូញត្អែរ', '投诉', 'Customer Service', 3, true],
+    ['Service Issue', 'បញ្ហាសេវាកម្ម', '服务问题', 'Operations', 3, true],
+    ['Product Issue', 'បញ្ហាផលិតផល', '产品问题', 'Purchasing', 3, true],
+    ['Other', 'ផ្សេងៗ', '其他', 'Customer Service', 7, true]
   ],
-  Lists: [['Customer Service', 'Staff attitude'], ['Operations', 'Long wait at cashier'], ['Purchasing', 'Out of stock'], ['Marketing', 'Price or promotion'],
-    ['Online', 'Product quality'], ['HR', 'Expired or damaged product'], ['IT', 'Wrong or missing item'], ['', 'Delivery delay'], ['', 'Return or exchange'],
-    ['', 'Store cleanliness'], ['', 'Parking or facilities'], ['', 'Staff praise']]
+  Departments: [['Customer Service', 'សេវាអតិថិជន', '客户服务部'], ['Operations', 'ប្រតិបត្តិការ', '运营部'], ['Purchasing', 'ការទិញ', '采购部'], ['Marketing', 'ទីផ្សារ', '市场部'],
+    ['Online', 'អនឡាញ', '线上部'], ['HR', 'ធនធានមនុស្ស', '人事部'], ['IT', 'ព័ត៌មានវិទ្យា', '信息技术部']],
+  Topics: [['Staff attitude', 'ឥរិយាបថបុគ្គលិក', '员工态度'], ['Long wait at cashier', 'រង់ចាំយូរនៅបេឡាករ', '收银等候时间长'], ['Out of stock', 'អស់ស្តុក', '缺货'], ['Price or promotion', 'តម្លៃ ឬប្រូម៉ូសិន', '价格或促销'],
+    ['Product quality', 'គុណភាពផលិតផល', '产品质量'], ['Expired or damaged product', 'ផលិតផលផុតកំណត់ ឬខូច', '产品过期或损坏'], ['Wrong or missing item', 'ទំនិញខុស ឬខ្វះ', '错发或漏发商品'], ['Delivery delay', 'ដឹកជញ្ជូនយឺត', '配送延误'],
+    ['Return or exchange', 'ប្តូរ ឬសងទំនិញ', '退换货'], ['Store cleanliness', 'អនាម័យហាង', '店内卫生'], ['Parking or facilities', 'ចំណត ឬបរិក្ខារ', '停车或设施'], ['Staff praise', 'សរសើរបុគ្គលិក', '表扬员工']]
 };
+const LANGS = ['km', 'en', 'zh'];
+const langOf = v => (LANGS.includes(String(v)) ? String(v) : 'km');
 
 const prop = k => PropertiesService.getScriptProperties().getProperty(k) || '';
 const ss = () => SpreadsheetApp.getActive();
@@ -73,11 +81,19 @@ function setup() {
 /** Puts the Feedback button in the bot chat and fills in the bot's description. */
 function setupBot() {
   if (!prop('WEBAPP_URL')) throw new Error('Set the WEBAPP_URL script property first.');
+  const about = {
+    km: ['ផ្ញើមតិទៅ Baby Outlet និងតាមដានរហូតដល់បានដោះស្រាយ។', 'សូមប្រាប់ Baby Outlet ពីអ្វីដែលអ្នកគិត។ ចុច Start រួចចុចប៊ូតុង Feedback ដើម្បីផ្ញើសំណូមពរ ការសរសើរ ឬបញ្ហា និងតាមដានចម្លើយរបស់យើង។'],
+    en: ['Share feedback with Baby Outlet and follow it until it is solved.', 'Tell Baby Outlet what you think. Tap Start, then the Feedback button, to send a suggestion, compliment or problem and follow our answer.'],
+    zh: ['向 Baby Outlet 提交反馈，并跟进直至解决。', '欢迎告诉 Baby Outlet 您的想法。点击 Start，再点击 Feedback 按钮，即可提交建议、表扬或问题，并查看我们的回复。']
+  };
   const calls = [
-    ['setChatMenuButton', { menu_button: { type: 'web_app', text: 'Feedback', web_app: { url: prop('WEBAPP_URL') } } }],
-    ['setMyShortDescription', { short_description: 'Share feedback with Baby Outlet and follow it until it is solved.' }],
-    ['setMyDescription', { description: 'Tell Baby Outlet what you think. Tap Start, then the Feedback button, to send a suggestion, compliment or problem and follow our answer.\n\nសូមចុច Start រួចចុចប៊ូតុង Feedback ដើម្បីផ្ញើមតិ និងតាមដានចម្លើយរបស់យើង។' }]
+    ['setChatMenuButton', { menu_button: { type: 'web_app', text: 'Feedback', web_app: { url: prop('WEBAPP_URL') } } }]
   ];
+  // Khmer is the default; Telegram shows English or Chinese to people whose phone uses that language.
+  LANGS.forEach(l => {
+    const code = l === 'km' ? {} : { language_code: l };
+    calls.push(['setMyShortDescription', Object.assign({ short_description: about[l][0] }, code)], ['setMyDescription', Object.assign({ description: about[l][1] }, code)]);
+  });
   calls.forEach(([m, p]) => { const r = tg(m, p); if (!r.ok) throw new Error(m + ': ' + r.description); });
 }
 function photoFolder() {
@@ -92,11 +108,11 @@ function photoFolder() {
 function doGet() { return out({ ok: true, app: 'Baby Outlet Feedback API' }); }
 
 const READS = { bootstrap, photo, myCase, case: teamCaseDetail };
-const WRITES = { submit, reply, confirm, joinTeam, setStatus, addEvent, assign, addTask, toggleTask, saveMember };
+const WRITES = { submit, reply, confirm, joinTeam, setStatus, addEvent, assign, addTask, toggleTask, saveMember, setLang };
 let outbox = [];
 
 function doPost(e) {
-  outbox = [];
+  outbox = []; names = null;
   let res;
   try {
     const req = JSON.parse(e.postData.contents);
@@ -172,7 +188,7 @@ const isOn = v => v === true || /^(true|yes|1)$/i.test(String(v));
 function team() {
   return rowsOf('Team').map(m => {
     const role = ROLES.includes(String(m.role)) ? String(m.role) : '';
-    return { _row: m._row, id: String(m.telegram_id).trim(), name: String(m.name), role, outlet: String(m.outlet || ''), department: String(m.department || ''), active: isOn(m.active) && !!role, added_at: m.added_at };
+    return { _row: m._row, id: String(m.telegram_id).trim(), name: String(m.name), role, outlet: String(m.outlet || ''), department: String(m.department || ''), active: isOn(m.active) && !!role, lang: langOf(m.lang) };
   });
 }
 function cases() {
@@ -188,12 +204,11 @@ function findCase(ref) {
   if (!c) throw new Error('Feedback not found.');
   return c;
 }
-function categories() { return rowsOf('Categories').filter(c => isOn(c.active)).map(c => ({ name: String(c.category), km: String(c.category_km || ''), department: String(c.department || ''), days: Number(c.target_days) || 7 })); }
-function outlets() { return rowsOf('Outlets').filter(o => isOn(o.active)).map(o => ({ name: String(o.outlet), km: String(o.outlet_km || '') })); }
-function listOf(col) {
-  const v = sheet('Lists').getDataRange().getValues(), j = v[0].indexOf(col);
-  return v.slice(1).map(r => String(r[j]).trim()).filter(Boolean);
-}
+function categories() { return rowsOf('Categories').filter(c => isOn(c.active)).map(c => ({ name: String(c.category), km: String(c.category_km || ''), zh: String(c.category_zh || ''), department: String(c.department || ''), days: Number(c.target_days) || 7 })); }
+function outlets() { return rowsOf('Outlets').filter(o => isOn(o.active)).map(o => ({ name: String(o.outlet), km: String(o.outlet_km || ''), zh: String(o.outlet_zh || '') })); }
+function departments() { return rowsOf('Departments').map(d => ({ name: String(d.department), km: String(d.department_km || ''), zh: String(d.department_zh || '') })); }
+function topics() { return rowsOf('Topics').map(d => ({ name: String(d.topic), km: String(d.topic_km || ''), zh: String(d.topic_zh || '') })); }
+const has = (list, name) => list.some(x => x.name === name);
 function addEv(ref, kind, text, me, status) {
   append('Events', { id: Utilities.getUuid(), ref, at: stamp(), kind, status: status || '', text: text || '', by: me.name, by_id: me.id });
 }
@@ -229,7 +244,7 @@ function bootstrap(me) {
   };
   if (isTeam(me)) {
     const members = team(), cutoff = new Date(now().getTime() - 400 * 86400000).toISOString();
-    res.departments = listOf('department'); res.topics = listOf('topic');
+    res.departments = departments(); res.topics = topics();
     res.cases = all.filter(c => c.at >= cutoff || c.status !== 'Closed').reverse().map(c => forTeam(me, c));
     res.tasks = rowsOf('Tasks').filter(t => !t.done_at || t.done_at >= cutoff).map(taskOut);
     res.team = members.filter(m => m.active).map(m => ({ id: m.id, name: m.name, role: m.role, outlet: m.outlet, department: m.department }));
@@ -293,7 +308,7 @@ function submit(me, r) {
   const owner = (outlet && members.find(m => m.role === 'outlet_manager' && m.outlet === outlet)) || members.find(m => m.role === 'dept_manager' && m.department === cat.department);
   const c = {
     ref, at: stamp(), outlet, category: cat.name, message, photos: ids.join(','), receipt: clip(r.receipt, 60), name: me.name, private: !!r.private,
-    phone: clip(r.phone, 30), customer_id: me.id, username: me.username, lang: r.lang === 'km' ? 'km' : 'en', status: 'New',
+    phone: clip(r.phone, 30), customer_id: me.id, username: me.username, lang: langOf(r.lang), status: 'New',
     priority: cat.name === 'Complaint' ? 'High' : 'Normal', department: cat.department, owner_id: owner ? owner.id : '', due: dayPlus(cat.days),
     topic: '', updated_at: stamp(), resolved_at: '', closed_at: '', rating: '', reopened: 0
   };
@@ -302,10 +317,10 @@ function submit(me, r) {
   if (r.nonce) cache.put(key, ref, 21600);
 
   tellCustomer(c, MSG.received);
-  const text = `🆕 ${ref} · ${c.category}\n${c.outlet || 'No specific outlet'}\n\n${clip(message, 500)}\n\nResponsible: ${owner ? owner.name : 'nobody yet, please assign'} (${c.department})\nTarget: ${c.due}`;
-  const audience = members.filter(m => (owner && m.id === owner.id) || (outlet && m.outlet === outlet) || (m.role === 'dept_manager' && m.department === c.department) || (!prop('REPORT_CHAT_ID') && TOP.includes(m.role)));
-  audience.forEach(m => send(m.id, text, ref));
-  if (prop('REPORT_CHAT_ID')) send(prop('REPORT_CHAT_ID'), text);
+  const vars = { ref, category: c.category, outlet: c.outlet, text: clip(message, 500), owner: owner ? owner.name : '', department: c.department, due: c.due };
+  members.filter(m => (owner && m.id === owner.id) || (outlet && m.outlet === outlet) || (m.role === 'dept_manager' && m.department === c.department) || (!prop('REPORT_CHAT_ID') && TOP.includes(m.role)))
+    .forEach(m => say(m, 'newCase', vars, ref));
+  sayGroup('newCase', vars);
   return { ref, mine: mineOf(me) };
 }
 const mineOf = me => cases().filter(c => c.customer_id === me.id).reverse().map(c => forCustomer(c));
@@ -320,7 +335,7 @@ function reply(me, r) {
   if (c.status === 'Closed') throw new Error('This feedback is closed. Please send a new one.');
   addEv(c.ref, 'customer', text, me);
   c.updated_at = stamp(); saveRow('Cases', c);
-  tellResponsible(c, `💬 ${c.ref}: the customer replied\n\n${clip(text, 500)}`);
+  tellResponsible(c, 'replied', { text: clip(text, 500) });
   return myCase(me, r);
 }
 /** The customer says whether a resolved case is really solved. Yes closes it, no reopens it. */
@@ -333,31 +348,31 @@ function confirm(me, r) {
     c.rating = stars; c.status = 'Closed'; c.closed_at = stamp();
     addEv(c.ref, 'customer', '★★★★★'.slice(0, stars) + '☆☆☆☆☆'.slice(stars) + (note ? '\n' + note : ''), me);
     addEv(c.ref, 'status', '', me, 'Closed');
-    tellResponsible(c, `✅ ${c.ref} closed: the customer confirmed it is solved (${stars}/5)${note ? '\n\n' + clip(note, 500) : ''}`);
+    tellResponsible(c, 'confirmed', { stars, text: clip(note, 500) });
   } else {
     if (!note) throw new Error('Please tell us what is still not right.');
     c.status = 'In Progress'; c.resolved_at = ''; c.reopened += 1;
     if (c.due < dayPlus(2)) c.due = dayPlus(2);
     addEv(c.ref, 'customer', note, me);
     addEv(c.ref, 'status', '', me, 'In Progress');
-    const text = `🔁 ${c.ref} reopened: the customer says it is not solved\n\n${clip(note, 500)}\n\nNew target: ${c.due}`;
-    tellResponsible(c, text);
-    if (prop('REPORT_CHAT_ID')) send(prop('REPORT_CHAT_ID'), text);
+    const vars = { ref: c.ref, text: clip(note, 500), due: c.due };
+    tellResponsible(c, 'reopened', vars);
+    sayGroup('reopened', vars);
   }
   c.updated_at = stamp(); saveRow('Cases', c);
   return myCase(me, r);
 }
 /** A colleague asks for team access. The very first one becomes the admin. */
-function joinTeam(me) {
+function joinTeam(me, r) {
   const all = team(), have = all.find(m => m.id === me.id);
   if (have && have.active) return { role: have.role };
   const first = !all.some(m => m.active && m.role === 'admin');
   const label = me.name + (me.username ? ' (@' + me.username + ')' : '');
-  const row = { telegram_id: me.id, name: first ? me.name : label, role: first ? 'admin' : '', outlet: '', department: '', active: first, added_at: stamp() };
+  const row = { telegram_id: me.id, name: first ? me.name : label, role: first ? 'admin' : '', outlet: '', department: '', active: first, added_at: stamp(), lang: langOf(r.lang) };
   if (have) { if (first) saveRow('Team', Object.assign({ _row: have._row }, row)); }
   else append('Team', row);
   log(me, 'joinTeam', first ? 'first admin' : 'requested');
-  if (!first && !have) all.filter(m => m.active && m.role === 'admin').forEach(a => send(a.id, `🙋 ${label} asks to join the feedback team.\nOpen Feedback → Team to approve.`));
+  if (!first && !have) all.filter(m => m.active && m.role === 'admin').forEach(a => say(a, 'join', { who: label }));
   return { role: first ? 'admin' : 'customer', pending: !first };
 }
 
@@ -397,7 +412,7 @@ function addEvent(me, r) {
   addEv(c.ref, r.kind, text, me);
   c.updated_at = stamp(); saveRow('Cases', c);
   if (r.kind === 'public') tellCustomer(c, MSG.update, text);
-  else if (c.owner_id && c.owner_id !== me.id) send(c.owner_id, `${r.kind === 'action' ? '🛠 Action recorded' : '📝 Internal comment'} on ${c.ref} by ${me.name}\n\n${clip(text, 500)}`, c.ref);
+  else if (c.owner_id && c.owner_id !== me.id) sayTo(c.owner_id, r.kind, { ref: c.ref, who: me.name, text: clip(text, 500) }, c.ref);
   return detail(me, c.ref);
 }
 function assign(me, r) {
@@ -406,14 +421,14 @@ function assign(me, r) {
   const set = (k, v, label, show) => { if (v !== undefined && v !== c[k]) { changes.push(`${label}: ${show(c[k])} → ${show(v)}`); c[k] = v; } };
   const plain = v => v || 'none';
   const before = c.owner_id;
-  if (r.topic !== undefined && r.topic && !listOf('topic').includes(r.topic)) throw new Error('Choose a topic from the list.');
+  if (r.topic !== undefined && r.topic && !has(topics(), r.topic)) throw new Error('Choose a topic from the list.');
   if (r.priority !== undefined && !PRIORITIES.includes(r.priority)) throw new Error('Choose a priority.');
   set('topic', r.topic, 'Topic', plain);
   set('priority', r.priority, 'Priority', plain);
   const moves = [['department', r.department], ['owner_id', r.owner_id], ['due', r.due]].some(([k, v]) => v !== undefined && v !== c[k]);
   if (moves) {
     if (!canManage(me, c)) throw new Error('Only a manager can change who is responsible or the target date.');
-    if (r.department && !listOf('department').includes(r.department)) throw new Error('Choose a department from the list.');
+    if (r.department && !has(departments(), r.department)) throw new Error('Choose a department from the list.');
     if (r.owner_id && !members.some(m => m.id === r.owner_id && m.active)) throw new Error('Choose an active team member.');
     if (r.due !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(r.due)) throw new Error('Every case needs a target date.');
     set('department', r.department, 'Department', plain);
@@ -423,7 +438,7 @@ function assign(me, r) {
   if (changes.length) {
     c.updated_at = stamp(); saveRow('Cases', c);
     addEv(c.ref, 'assign', changes.join('\n'), me);
-    if (c.owner_id && c.owner_id !== before && c.owner_id !== me.id) send(c.owner_id, `👤 You are now responsible for ${c.ref}\n${c.category} · ${c.outlet || 'No specific outlet'}\n\n${clip(c.message, 400)}\n\nTarget: ${c.due}`, c.ref);
+    if (c.owner_id && c.owner_id !== before && c.owner_id !== me.id) sayTo(c.owner_id, 'assigned', { ref: c.ref, category: c.category, outlet: c.outlet, text: clip(c.message, 400), due: c.due }, c.ref);
   }
   return detail(me, c.ref);
 }
@@ -436,7 +451,7 @@ function addTask(me, r) {
   append('Tasks', { id: Utilities.getUuid(), ref: c.ref, at: stamp(), text, assignee_id: who.id, due, done_at: '', by: me.name });
   addEv(c.ref, 'task', `Task for ${who.name}: ${text}`, me);
   c.updated_at = stamp(); saveRow('Cases', c);
-  if (who.id !== me.id) send(who.id, `📌 New task from ${me.name} on ${c.ref}\n\n${text}\n\nDue: ${due}`, c.ref);
+  if (who.id !== me.id) say(who, 'task', { ref: c.ref, who: me.name, text, due }, c.ref);
   return detail(me, c.ref);
 }
 function toggleTask(me, r) {
@@ -448,7 +463,7 @@ function toggleTask(me, r) {
   t.assignee_id = String(t.assignee_id); t.done_at = r.done ? stamp() : '';
   saveRow('Tasks', t);
   addEv(c.ref, 'task', (r.done ? 'Task done: ' : 'Task reopened: ') + t.text, me);
-  if (r.done && c.owner_id && c.owner_id !== me.id) send(c.owner_id, `☑️ Task done on ${c.ref} by ${me.name}\n\n${t.text}`, c.ref);
+  if (r.done && c.owner_id && c.owner_id !== me.id) sayTo(c.owner_id, 'taskDone', { ref: c.ref, who: me.name, text: t.text }, c.ref);
   return detail(me, c.ref);
 }
 function saveMember(me, r) {
@@ -464,32 +479,78 @@ function saveMember(me, r) {
   m.department = role === 'dept_manager' ? clip(r.department, 80) : '';
   saveRow('Team', m);
   log(me, 'saveMember', r.id + ' ' + role + ' ' + (active ? 'active' : 'inactive'));
-  if (active && !was) send(m.telegram_id, '✅ You now have access to the Baby Outlet feedback team. Close the app and tap Feedback again.');
+  if (active && !was) sayTo(m.telegram_id, 'access', {});
   return { members: team().map(memberOut) };
+}
+
+/** Remembers the chosen language, so Telegram messages come in it too. */
+function setLang(me, r) {
+  const lang = langOf(r.lang);
+  rowsOf('Team').filter(m => String(m.telegram_id).trim() === me.id && langOf(m.lang) !== lang).forEach(m => { m.telegram_id = me.id; m.lang = lang; saveRow('Team', m); });
+  cases().filter(c => c.customer_id === me.id && c.status !== 'Closed' && c.lang !== lang).forEach(c => { c.lang = lang; saveRow('Cases', c); });
+  return {};
 }
 
 /* ---------------- Telegram messages ---------------- */
 const MSG = {
-  received: { en: '💛 Thank you! We received your feedback.', km: '💛 សូមអរគុណ! យើងបានទទួលមតិរបស់អ្នកហើយ។' },
-  'Under Review': { en: '👀 Our team is reviewing your feedback.', km: '👀 ក្រុមការងារកំពុងពិនិត្យមតិរបស់អ្នក។' },
-  'In Progress': { en: '🛠 We are working on your feedback.', km: '🛠 យើងកំពុងដោះស្រាយមតិរបស់អ្នក។' },
-  Resolved: { en: '✅ We have an answer for you. Please open it and tell us if it is solved.', km: '✅ យើងមានចម្លើយជូនអ្នក។ សូមបើកមើល ហើយប្រាប់យើងថាបានដោះស្រាយឬនៅ។' },
-  Closed: { en: '💛 Your feedback is now closed. Thank you for helping us improve.', km: '💛 មតិរបស់អ្នកត្រូវបានបិទ។ សូមអរគុណដែលជួយយើងឱ្យកាន់តែប្រសើរ។' },
-  update: { en: '💬 Baby Outlet sent you an update.', km: '💬 Baby Outlet បានផ្ញើព័ត៌មានថ្មីជូនអ្នក។' },
-  open: { en: 'Open my feedback', km: 'បើកមតិរបស់ខ្ញុំ' }
+  received: { km: '💛 សូមអរគុណ! យើងបានទទួលមតិរបស់អ្នកហើយ។', en: '💛 Thank you! We received your feedback.', zh: '💛 谢谢您！我们已收到您的反馈。' },
+  'Under Review': { km: '👀 ក្រុមការងារកំពុងពិនិត្យមតិរបស់អ្នក។', en: '👀 Our team is reviewing your feedback.', zh: '👀 我们的团队正在查看您的反馈。' },
+  'In Progress': { km: '🛠 យើងកំពុងដោះស្រាយមតិរបស់អ្នក។', en: '🛠 We are working on your feedback.', zh: '🛠 我们正在处理您的反馈。' },
+  Resolved: { km: '✅ យើងមានចម្លើយជូនអ្នក។ សូមបើកមើល ហើយប្រាប់យើងថាបានដោះស្រាយឬនៅ។', en: '✅ We have an answer for you. Please open it and tell us if it is solved.', zh: '✅ 我们已给您答复。请打开查看，并告诉我们问题是否已解决。' },
+  Closed: { km: '💛 មតិរបស់អ្នកត្រូវបានបិទ។ សូមអរគុណដែលជួយយើងឱ្យកាន់តែប្រសើរ។', en: '💛 Your feedback is now closed. Thank you for helping us improve.', zh: '💛 您的反馈已关闭。感谢您帮助我们改进。' },
+  update: { km: '💬 Baby Outlet បានផ្ញើព័ត៌មានថ្មីជូនអ្នក។', en: '💬 Baby Outlet sent you an update.', zh: '💬 Baby Outlet 给您发来了新消息。' },
+  open: { km: 'បើកមតិរបស់ខ្ញុំ', en: 'Open my feedback', zh: '打开我的反馈' }
 };
+/* Messages to the team. {name} parts are filled in by fill(). */
+const TEAM_MSG = {
+  newCase: {
+    km: '🆕 {ref} · {category}\n{outlet}\n\n{text}\n\nអ្នកទទួលខុសត្រូវ៖ {owner} ({department})\nថ្ងៃកំណត់៖ {due}',
+    en: '🆕 {ref} · {category}\n{outlet}\n\n{text}\n\nResponsible: {owner} ({department})\nTarget: {due}',
+    zh: '🆕 {ref} · {category}\n{outlet}\n\n{text}\n\n负责人：{owner}（{department}）\n目标日期：{due}'
+  },
+  replied: { km: '💬 {ref}៖ អតិថិជនបានឆ្លើយតប\n\n{text}', en: '💬 {ref}: the customer replied\n\n{text}', zh: '💬 {ref}：客户已回复\n\n{text}' },
+  confirmed: { km: '✅ {ref} បានបិទ៖ អតិថិជនបញ្ជាក់ថាបានដោះស្រាយ ({stars}/5)\n\n{text}', en: '✅ {ref} closed: the customer confirmed it is solved ({stars}/5)\n\n{text}', zh: '✅ {ref} 已关闭：客户确认问题已解决（{stars}/5）\n\n{text}' },
+  reopened: { km: '🔁 {ref} បើកឡើងវិញ៖ អតិថិជនថាមិនទាន់ដោះស្រាយ\n\n{text}\n\nថ្ងៃកំណត់ថ្មី៖ {due}', en: '🔁 {ref} reopened: the customer says it is not solved\n\n{text}\n\nNew target: {due}', zh: '🔁 {ref} 重新打开：客户表示问题未解决\n\n{text}\n\n新目标日期：{due}' },
+  join: { km: '🙋 {who} សុំចូលក្រុមមតិអតិថិជន។\nសូមបើក Feedback → ក្រុម ដើម្បីអនុម័ត។', en: '🙋 {who} asks to join the feedback team.\nOpen Feedback → Team to approve.', zh: '🙋 {who} 申请加入反馈团队。\n请打开 Feedback → 团队 进行批准。' },
+  action: { km: '🛠 {who} បានកត់ត្រាសកម្មភាពលើ {ref}\n\n{text}', en: '🛠 Action recorded on {ref} by {who}\n\n{text}', zh: '🛠 {who} 在 {ref} 记录了已采取的措施\n\n{text}' },
+  internal: { km: '📝 {who} បានសរសេរមតិផ្ទៃក្នុងលើ {ref}\n\n{text}', en: '📝 Internal comment on {ref} by {who}\n\n{text}', zh: '📝 {who} 在 {ref} 添加了内部备注\n\n{text}' },
+  assigned: { km: '👤 ឥឡូវនេះអ្នកទទួលខុសត្រូវលើ {ref}\n{category} · {outlet}\n\n{text}\n\nថ្ងៃកំណត់៖ {due}', en: '👤 You are now responsible for {ref}\n{category} · {outlet}\n\n{text}\n\nTarget: {due}', zh: '👤 您现在负责 {ref}\n{category} · {outlet}\n\n{text}\n\n目标日期：{due}' },
+  task: { km: '📌 កិច្ចការថ្មីពី {who} លើ {ref}\n\n{text}\n\nកំណត់ត្រឹម៖ {due}', en: '📌 New task from {who} on {ref}\n\n{text}\n\nDue: {due}', zh: '📌 {who} 在 {ref} 给您分配了新任务\n\n{text}\n\n到期日：{due}' },
+  taskDone: { km: '☑️ {who} បានធ្វើកិច្ចការរួចរាល់លើ {ref}\n\n{text}', en: '☑️ Task done on {ref} by {who}\n\n{text}', zh: '☑️ {who} 已完成 {ref} 的任务\n\n{text}' },
+  access: { km: '✅ ឥឡូវនេះអ្នកមានសិទ្ធិចូលក្រុមមតិអតិថិជន Baby Outlet។ សូមបិទកម្មវិធី ហើយចុច Feedback ម្ដងទៀត។', en: '✅ You now have access to the Baby Outlet feedback team. Close the app and tap Feedback again.', zh: '✅ 您已获准加入 Baby Outlet 反馈团队。请关闭应用，再次点击 Feedback。' },
+  today: { km: '⏰ មតិអតិថិជនដែលត្រូវការអ្នកថ្ងៃនេះ', en: '⏰ Customer feedback that needs you today', zh: '⏰ 今天需要您处理的客户反馈' },
+  lateLine: { km: '• {ref} {category}, {outlet}៖ ហួសកំណត់តាំងពី {due}', en: '• {ref} {category}, {outlet}: overdue since {due}', zh: '• {ref} {category}，{outlet}：{due} 起逾期' },
+  dueLine: { km: '• {ref} {category}, {outlet}៖ កំណត់ត្រឹមថ្ងៃនេះ', en: '• {ref} {category}, {outlet}: due today', zh: '• {ref} {category}，{outlet}：今天到期' },
+  taskLine: { km: '• កិច្ចការលើ {ref}៖ {text}', en: '• Task on {ref}: {text}', zh: '• {ref} 的任务：{text}' },
+  summary: { km: '📋 មតិអតិថិជន {day}\nថ្មីក្នុង ២៤ ម៉ោងចុងក្រោយ៖ {fresh}\nមិនទាន់ដោះស្រាយ៖ {open}\nហួសកំណត់៖ {late}\nគ្មានអ្នកទទួលខុសត្រូវ៖ {nobody}', en: '📋 Customer feedback, {day}\nNew in the last 24 hours: {fresh}\nPending: {open}\nOverdue: {late}\nNobody responsible: {nobody}', zh: '📋 客户反馈 {day}\n过去 24 小时新增：{fresh}\n待处理：{open}\n已逾期：{late}\n无人负责：{nobody}' },
+  open: { km: 'បើកករណី', en: 'Open case', zh: '打开反馈单' },
+  noOwner: { km: 'មិនទាន់មាន សូមកំណត់', en: 'nobody yet, please assign', zh: '暂无，请指定' },
+  noOutlet: { km: 'មិនជាក់លាក់សាខា', en: 'No specific outlet', zh: '未指定门店' }
+};
+let names = null; // outlet, category and department names, read once per request
+function fill(key, lang, vars) {
+  names = names || { outlet: outlets(), category: categories(), department: departments() };
+  const v = Object.assign({}, vars);
+  Object.keys(names).forEach(k => { if (k in v) { const o = names[k].find(x => x.name === v[k]); v[k] = (o && lang !== 'en' && o[lang]) || v[k]; } });
+  if (v.outlet === '') v.outlet = TEAM_MSG.noOutlet[lang];
+  if (v.owner === '') v.owner = TEAM_MSG.noOwner[lang];
+  return TEAM_MSG[key][lang].replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m)).trim();
+}
+function say(member, key, vars, ref) { send(member.id, fill(key, member.lang, vars), ref, TEAM_MSG.open[member.lang]); }
+function sayTo(id, key, vars, ref) { const m = team().find(x => x.id === id); if (m) say(m, key, vars, ref); }
+function sayGroup(key, vars) { if (prop('REPORT_CHAT_ID')) send(prop('REPORT_CHAT_ID'), fill(key, langOf(prop('GROUP_LANG')), vars)); }
 function tellCustomer(c, msg, text) {
-  const lang = c.lang === 'km' ? 'km' : 'en';
+  const lang = langOf(c.lang);
   send(c.customer_id, `${msg[lang]}\n${c.ref}${text ? '\n\n' + text : ''}`, c.ref, MSG.open[lang]);
 }
-function tellResponsible(c, text) {
-  const to = c.owner_id ? [c.owner_id] : team().filter(m => m.active && ((m.role === 'dept_manager' && m.department === c.department) || TOP.includes(m.role))).map(m => m.id);
-  to.forEach(id => send(id, text, c.ref));
+function tellResponsible(c, key, vars) {
+  team().filter(m => m.active && (c.owner_id ? m.id === c.owner_id : (m.role === 'dept_manager' && m.department === c.department) || TOP.includes(m.role)))
+    .forEach(m => say(m, key, Object.assign({ ref: c.ref }, vars), c.ref));
 }
 /** Queues a message. With a ref it gets a button that opens that case (private chats only). */
 function send(chat, text, ref, label) {
   const p = { chat_id: String(chat), text };
-  if (ref && prop('WEBAPP_URL')) p.reply_markup = { inline_keyboard: [[{ text: label || 'Open case', web_app: { url: prop('WEBAPP_URL') + '?ref=' + encodeURIComponent(ref) } }]] };
+  if (ref && prop('WEBAPP_URL')) p.reply_markup = { inline_keyboard: [[{ text: label, web_app: { url: prop('WEBAPP_URL') + '?ref=' + encodeURIComponent(ref) } }]] };
   outbox.push(p);
 }
 function flushOutbox() {
@@ -506,21 +567,21 @@ function tg(method, payload) {
 
 /** Every morning: each person gets their overdue and due-today work, management gets the totals. */
 function morningReminders() {
-  outbox = [];
+  outbox = []; names = null;
   const today = dayPlus(0), members = team().filter(m => m.active);
   const open = cases().filter(c => !['Resolved', 'Closed'].includes(c.status)), late = open.filter(c => c.due && c.due < today);
   const tasks = rowsOf('Tasks').filter(t => !t.done_at).map(taskOut);
   members.forEach(m => {
     const mine = open.filter(c => c.owner_id === m.id && c.due <= today), todo = tasks.filter(t => t.assignee_id === m.id && t.due <= today);
     if (!mine.length && !todo.length) return;
-    send(m.id, ['⏰ Customer feedback that needs you today']
-      .concat(mine.slice(0, 15).map(c => `• ${c.ref} ${c.category}, ${c.outlet || 'no outlet'}: ${c.due < today ? 'overdue since ' + c.due : 'due today'}`))
-      .concat(todo.slice(0, 15).map(t => `• Task on ${t.ref}: ${clip(t.text, 80)}`)).join('\n'));
+    send(m.id, [fill('today', m.lang, {})]
+      .concat(mine.slice(0, 15).map(c => fill(c.due < today ? 'lateLine' : 'dueLine', m.lang, c)))
+      .concat(todo.slice(0, 15).map(t => fill('taskLine', m.lang, { ref: t.ref, text: clip(t.text, 80) }))).join('\n'));
   });
   const recent = new Date(now().getTime() - 86400000).toISOString();
-  const text = [`📋 Customer feedback, ${today}`, `New in the last 24 hours: ${cases().filter(c => c.at > recent).length}`, `Pending: ${open.length}`, `Overdue: ${late.length}`, `Nobody responsible: ${open.filter(c => !c.owner_id).length}`]
-    .concat(late.length ? [''].concat(late.slice(0, 10).map(c => `🔴 ${c.ref} ${c.outlet || 'no outlet'}, target ${c.due}`)) : []).join('\n');
-  if (prop('REPORT_CHAT_ID')) send(prop('REPORT_CHAT_ID'), text);
-  else members.filter(m => TOP.includes(m.role)).forEach(m => send(m.id, text));
+  const totals = { day: today, fresh: cases().filter(c => c.at > recent).length, open: open.length, late: late.length, nobody: open.filter(c => !c.owner_id).length };
+  const summary = lang => [fill('summary', lang, totals)].concat(late.length ? [''].concat(late.slice(0, 10).map(c => fill('lateLine', lang, c))) : []).join('\n');
+  if (prop('REPORT_CHAT_ID')) send(prop('REPORT_CHAT_ID'), summary(langOf(prop('GROUP_LANG'))));
+  else members.filter(m => TOP.includes(m.role)).forEach(m => send(m.id, summary(m.lang)));
   flushOutbox();
 }

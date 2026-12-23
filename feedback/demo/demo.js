@@ -32,9 +32,9 @@
       [62, 'Toul Kork', 'Complaint', 'I waited almost 25 minutes at the cashier on Sunday evening with my baby.', 'Long wait at cashier', 'closed', 3, 4],
       [58, 'Siem Reap', 'Product Issue', 'The milk powder tin was dented when I opened the bag at home.', 'Expired or damaged product', 'closed', 2, 5],
       [55, 'Online', 'Service Issue', 'My order arrived two days later than promised.', 'Delivery delay', 'closed', 5, 3],
-      [50, 'Chbar Ampov', 'Suggestion', 'Please add a small play corner for children while parents shop.', 'Parking or facilities', 'closed', 12, 5],
+      [50, 'Chbar Ampov', 'Suggestion', 'សូមបន្ថែមកន្លែងលេងតូចមួយសម្រាប់កុមារ ពេលឪពុកម្ដាយកំពុងទិញទំនិញ។', 'Parking or facilities', 'closed', 12, 5],
       [44, 'Toul Kork', 'Compliment', 'The staff helped me choose a car seat and carried it to my car. Thank you!', 'Staff praise', 'closed', 1, 5],
-      [40, 'Koh Norea', 'Product Issue', 'Newborn diapers were out of stock again this week.', 'Out of stock', 'closed', 6, 3],
+      [40, 'Koh Norea', 'Product Issue', '新生儿纸尿裤这周又缺货了。', 'Out of stock', 'closed', 6, 3],
       [36, 'Online', 'Complaint', 'I received size M diapers but I ordered size L.', 'Wrong or missing item', 'closed', 2, 4],
       [33, 'Vimean Ekreach', 'Service Issue', 'Nobody could tell me how the exchange policy works.', 'Return or exchange', 'closed', 4, 4],
       [29, 'Toul Kork', 'Service Issue', 'Only one cashier open at 6 PM, the line was very long.', 'Long wait at cashier', 'closed', 3, 4],
@@ -43,43 +43,43 @@
       [19, 'Siem Reap', 'Complaint', 'The price on the shelf was different from the price at the cashier.', 'Price or promotion', 'closed', 2, 5],
       [16, 'Krong Takhmau', 'Product Issue', 'The stage 2 formula I always buy is not available.', 'Out of stock', 'closed', 4, 4],
       [13, 'Toul Kork', 'Product Issue', 'The baby bottle leaks from the cap.', 'Product quality', 'resolved', 3],
-      [12, 'Koh Norea', 'Product Issue', 'Wet wipes on promotion were sold out on the first day.', 'Out of stock', 'progress'],
-      [9, 'Online', 'Complaint', 'Second time my delivery is late. Please check your delivery team.', 'Delivery delay', 'progress'],
-      [8, 'Chamkar Doung', 'Service Issue', 'The changing room was not clean.', 'Store cleanliness', 'resolved', 2],
-      [7, 'Veng Sreng', 'Product Issue', 'I could not find any size XL diaper pants.', 'Out of stock', 'review'],
-      [6, 'Toul Kork', 'Complaint', 'Waited a long time at the cashier again. Two counters were closed.', 'Long wait at cashier', 'progress'],
+      [12, 'Koh Norea', 'Product Issue', 'ក្រដាសសើមប្រូម៉ូសិនអស់តាំងពីថ្ងៃដំបូង។', 'Out of stock', 'progress'],
+      [9, 'Online', 'Complaint', 'ការដឹកជញ្ជូនយឺតជាលើកទីពីរហើយ។ សូមពិនិត្យក្រុមដឹកជញ្ជូនផង។', 'Delivery delay', 'progress'],
+      [8, 'Chamkar Doung', 'Service Issue', 'បន្ទប់ប្តូរខោទឹកនោមមិនស្អាតទេ។', 'Store cleanliness', 'resolved', 2],
+      [7, 'Veng Sreng', 'Product Issue', '找不到 XL 码的拉拉裤。', 'Out of stock', 'review'],
+      [6, 'Toul Kork', 'Complaint', 'រង់ចាំយូរនៅបេឡាករម្ដងទៀត។ បេឡាពីរបិទ។', 'Long wait at cashier', 'progress'],
       [4, 'Stop Bokor', 'Suggestion', 'It would be great to have a breastfeeding room.', 'Parking or facilities', 'review'],
-      [3, 'Angkor Phnom Penh', 'Service Issue', 'Parking is difficult on weekends, please have someone help.', 'Parking or facilities', 'review'],
+      [3, 'Angkor Phnom Penh', 'Service Issue', 'ចំណតពិបាករកនៅចុងសប្ដាហ៍ សូមមានអ្នកជួយ។', 'Parking or facilities', 'review'],
       [2, 'Online', 'Service Issue', 'The website shows an item in stock but it was cancelled after I paid.', '', 'new'],
-      [1, 'Siem Reap', 'Compliment', 'Very friendly team, they remembered my daughter\'s name.', '', 'new']
+      [1, 'Siem Reap', 'Compliment', 'បុគ្គលិករួសរាយណាស់ ពួកគេចាំឈ្មោះកូនស្រីខ្ញុំ។', '', 'new']
     ];
     const step = (ref, status, text) => call('top_management', 'setStatus', { ref, status, text });
     S.forEach(([d, outlet, category, message, topic, how, days, stars], i) => {
       const cust = { id: String(500 + i), name: 'Customer ' + (i + 1), username: '' };
-      at(d); const ref = call(cust, 'submit', { outlet, category, message, private: i % 7 === 5, phone: i % 3 ? '' : '012 555 0' + (100 + i), lang: 'en' }).ref;
+      at(d); const ref = call(cust, 'submit', { outlet, category, message, private: i % 7 === 5, phone: i % 3 ? '' : '012 555 0' + (100 + i), lang: 'km' }).ref;
       if (how === 'new') return;
       at(d, 5); call('top_management', 'assign', Object.assign({ ref, topic }, call('top_management', 'case', { ref }).case.owner_id ? {} : { owner_id: P.top_management.id }));
       step(ref, 'Under Review', '');
       if (how === 'review') return;
-      at(d - 0.7); step(ref, 'In Progress', 'We are checking this with the team.');
+      at(d - 0.7); step(ref, 'In Progress', 'យើងកំពុងពិនិត្យរឿងនេះជាមួយក្រុមការងារ។');
       if (how === 'progress') return;
-      at(d - days); step(ref, 'Resolved', 'Thank you for telling us. We have fixed this and briefed the team.');
+      at(d - days); step(ref, 'Resolved', 'អរគុណដែលបានប្រាប់យើង។ យើងបានដោះស្រាយ និងណែនាំក្រុមការងារហើយ។');
       if (how === 'closed') { at(d - days, 6); call(cust, 'confirm', { ref, solved: true, rating: stars, text: '' }); }
     });
 
     // The demo customer's own feedback, with a full history.
-    at(5); let ref = call('customer', 'submit', { outlet: 'Toul Kork', category: 'Service Issue', message: 'I asked for help finding a stroller part and waited a long time. The staff were busy at the cashier.', phone: '012 555 0199', receipt: 'TK-20551', lang: 'en' }).ref;
+    at(5); let ref = call('customer', 'submit', { outlet: 'Toul Kork', category: 'Service Issue', message: 'ខ្ញុំសុំជំនួយរកគ្រឿងរទេះរុញកូន ហើយរង់ចាំយូរណាស់។ បុគ្គលិករវល់នៅបេឡាករ។', phone: '012 555 0199', receipt: 'TK-20551', lang: 'km' }).ref;
     at(4.8); call('outlet_manager', 'assign', { ref, topic: 'Long wait at cashier' });
-    call('outlet_manager', 'setStatus', { ref, status: 'Under Review', text: 'Thank you for telling us. I am checking what happened that day.' });
-    at(4); call('outlet_manager', 'addTask', { ref, text: 'Call the customer about the stroller part', assignee_id: P.staff.id, due: '' });
-    call('outlet_manager', 'addEvent', { ref, kind: 'internal', text: 'Two of five staff were on break at the same time. Need to change the break schedule.' });
-    at(3); call('outlet_manager', 'addEvent', { ref, kind: 'action', text: 'New break schedule: at least one person stays on the sales floor from 5 to 8 PM.' });
-    call('outlet_manager', 'setStatus', { ref, status: 'In Progress', text: 'We are changing our evening schedule so there is always someone on the floor to help.' });
-    at(2.5); call('customer', 'reply', { ref, text: 'Thank you. I still need the stroller part, please.' });
-    at(11); ref = call('customer', 'submit', { outlet: 'Online', category: 'Suggestion', message: 'Please show the expiry date of milk powder on the website.', lang: 'en' }).ref;
+    call('outlet_manager', 'setStatus', { ref, status: 'Under Review', text: 'អរគុណដែលបានប្រាប់យើង។ ខ្ញុំកំពុងពិនិត្យមើលអ្វីដែលបានកើតឡើងនៅថ្ងៃនោះ។' });
+    at(4); call('outlet_manager', 'addTask', { ref, text: 'ទូរស័ព្ទទៅអតិថិជនអំពីគ្រឿងរទេះរុញ', assignee_id: P.staff.id, due: '' });
+    call('outlet_manager', 'addEvent', { ref, kind: 'internal', text: 'បុគ្គលិក ២ ក្នុងចំណោម ៥ នាក់សម្រាកក្នុងពេលតែមួយ។ ត្រូវប្តូរកាលវិភាគសម្រាក។' });
+    at(3); call('outlet_manager', 'addEvent', { ref, kind: 'action', text: 'កាលវិភាគសម្រាកថ្មី៖ ត្រូវមានម្នាក់យ៉ាងតិចនៅកន្លែងលក់ពីម៉ោង ៥ ដល់ ៨ យប់។' });
+    call('outlet_manager', 'setStatus', { ref, status: 'In Progress', text: 'យើងកំពុងប្តូរកាលវិភាគពេលល្ងាច ដើម្បីឱ្យមានអ្នកជួយជានិច្ច។' });
+    at(2.5); call('customer', 'reply', { ref, text: 'អរគុណ។ ខ្ញុំនៅតែត្រូវការគ្រឿងរទេះរុញនោះ។' });
+    at(11); ref = call('customer', 'submit', { outlet: 'Online', category: 'Suggestion', message: 'សូមបង្ហាញថ្ងៃផុតកំណត់នៃម្សៅទឹកដោះគោនៅលើគេហទំព័រ។', lang: 'km' }).ref;
     at(10); call('top_management', 'assign', { ref, topic: 'Product quality', owner_id: P.top_management.id });
-    step(ref, 'In Progress', 'Good idea. We are adding it to the product pages.');
-    at(1); step(ref, 'Resolved', 'Expiry dates now show on all milk powder product pages.');
+    step(ref, 'In Progress', 'ជាគំនិតល្អ។ យើងកំពុងបន្ថែមវានៅលើទំព័រផលិតផល។');
+    at(1); step(ref, 'Resolved', 'ឥឡូវនេះថ្ងៃផុតកំណត់បង្ហាញនៅលើទំព័រម្សៅទឹកដោះគោទាំងអស់។');
     clock = null;
     return { api: async (persona, action, data) => call(persona, action, JSON.parse(JSON.stringify(data || {}))) };
   };

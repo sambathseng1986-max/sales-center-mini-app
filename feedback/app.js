@@ -1,5 +1,5 @@
 /* Baby Outlet Feedback – Telegram Mini App.
-   Customers send feedback and follow it. Approved team members also get the cases,
+   Customers send feedback and follow it, in Khmer, English or Chinese. Approved team members also get the cases,
    their own work and the monitoring screen. All permissions are enforced in backend/Code.gs. */
 {
 const CFG = window.FB_CONFIG || {};
@@ -15,38 +15,14 @@ const store = {
   set(k, v) { try { localStorage.setItem('fb.' + k, JSON.stringify(v)); } catch (e) {} }
 };
 
-/* ---------- words (customer side in English and Khmer) ---------- */
-const EN = {
-  brand: 'Baby Outlet', switchLang: 'ខ្មែរ', heroT: 'We are listening', heroP: 'Tell us what went well or what went wrong. We read every message and answer you here.',
-  tabNew: 'Share', tabMine: 'My feedback', category: 'What is it about?', outlet: 'Which outlet?', pick: 'Choose an outlet', noOutlet: 'Not about one outlet',
-  message: 'Your message', messagePh: 'Write anything you want to tell us', photos: 'Photos', photosH: 'Optional, up to 4', addPhoto: 'Add photo', rmPhoto: 'Remove photo',
-  receipt: 'Receipt number', phone: 'Phone number', optional: 'Optional', private: 'Keep my name private', privateH: 'Only Baby Outlet management will see your name.',
-  send: 'Send feedback', sending: 'Sending…', thanks: 'Thank you!', refIs: 'Your reference number', copy: 'Copy number', copied: 'Copied',
-  doneP: 'We will message you on Telegram when there is news. You can also follow it under My feedback.', follow: 'Follow my feedback', another: 'Send another',
-  none: 'You have not sent any feedback yet.', yours: 'Your message', progress: 'Progress', history: 'Updates', team: 'Baby Outlet', you: 'You',
-  write: 'Add a message', writePh: 'Write to our team', sendMsg: 'Send message', closedNote: 'This feedback is closed. To tell us something new, please send new feedback.',
-  askT: 'Is it solved?', askP: 'Please tell us how we did.', yes: 'Yes, it is solved', no: 'Not yet', rate: 'How happy are you with our answer?', rateNote: 'Anything else? (optional)', noNote: 'What is still not right?', confirm: 'Send answer', back: 'Back',
-  needCat: 'Please choose what it is about.', needOutlet: 'Please choose an outlet.', needMsg: 'Please write your message.', needStars: 'Please choose the stars.',
-  join: 'I work at Baby Outlet', waiting: 'Your request to join the team is waiting for approval.', joined: 'Request sent. The admin will approve you.', offline: 'No connection. Please try again.', photo: 'Photo',
-  st: { New: 'Received', 'Under Review': 'Under review', 'In Progress': 'In progress', Resolved: 'Resolved', Closed: 'Closed' }
-};
-const KM = {
-  brand: 'Baby Outlet', switchLang: 'English', heroT: 'យើងកំពុងស្ដាប់អ្នក', heroP: 'ប្រាប់យើងពីអ្វីដែលល្អ ឬអ្វីដែលមិនទាន់ល្អ។ យើងអានគ្រប់សារ ហើយឆ្លើយតបអ្នកនៅទីនេះ។',
-  tabNew: 'ផ្ញើមតិ', tabMine: 'មតិរបស់ខ្ញុំ', category: 'តើអំពីអ្វី?', outlet: 'សាខាណា?', pick: 'ជ្រើសរើសសាខា', noOutlet: 'មិនទាក់ទងនឹងសាខាណាមួយទេ',
-  message: 'សាររបស់អ្នក', messagePh: 'សរសេរអ្វីដែលអ្នកចង់ប្រាប់យើង', photos: 'រូបភាព', photosH: 'មិនចាំបាច់ក៏បាន រហូតដល់ ៤ រូប', addPhoto: 'បន្ថែមរូបភាព', rmPhoto: 'លុបរូបភាព',
-  receipt: 'លេខវិក្កយបត្រ', phone: 'លេខទូរស័ព្ទ', optional: 'មិនចាំបាច់ក៏បាន', private: 'រក្សាឈ្មោះខ្ញុំជាការសម្ងាត់', privateH: 'មានតែថ្នាក់គ្រប់គ្រង Baby Outlet ប៉ុណ្ណោះដែលឃើញឈ្មោះអ្នក។',
-  send: 'ផ្ញើមតិ', sending: 'កំពុងផ្ញើ…', thanks: 'សូមអរគុណ!', refIs: 'លេខយោងរបស់អ្នក', copy: 'ចម្លងលេខ', copied: 'បានចម្លង',
-  doneP: 'យើងនឹងផ្ញើសារទៅអ្នកតាម Telegram ពេលមានព័ត៌មានថ្មី។ អ្នកក៏អាចតាមដាននៅក្នុង «មតិរបស់ខ្ញុំ»។', follow: 'តាមដានមតិរបស់ខ្ញុំ', another: 'ផ្ញើមតិមួយទៀត',
-  none: 'អ្នកមិនទាន់បានផ្ញើមតិនៅឡើយទេ។', yours: 'សាររបស់អ្នក', progress: 'ដំណើរការ', history: 'ព័ត៌មានថ្មីៗ', team: 'Baby Outlet', you: 'អ្នក',
-  write: 'បន្ថែមសារ', writePh: 'សរសេរទៅក្រុមការងារយើង', sendMsg: 'ផ្ញើសារ', closedNote: 'មតិនេះត្រូវបានបិទ។ បើមានរឿងថ្មី សូមផ្ញើមតិថ្មី។',
-  askT: 'តើបានដោះស្រាយហើយឬនៅ?', askP: 'សូមប្រាប់យើងពីលទ្ធផល។', yes: 'បាទ/ចាស បានដោះស្រាយ', no: 'មិនទាន់ទេ', rate: 'តើអ្នកពេញចិត្តនឹងចម្លើយរបស់យើងកម្រិតណា?', rateNote: 'មានអ្វីបន្ថែមទេ? (មិនចាំបាច់ក៏បាន)', noNote: 'តើអ្វីដែលនៅមិនទាន់ត្រឹមត្រូវ?', confirm: 'ផ្ញើចម្លើយ', back: 'ថយក្រោយ',
-  needCat: 'សូមជ្រើសរើសប្រភេទមតិ។', needOutlet: 'សូមជ្រើសរើសសាខា។', needMsg: 'សូមសរសេរសាររបស់អ្នក។', needStars: 'សូមជ្រើសរើសផ្កាយ។',
-  join: 'ខ្ញុំធ្វើការនៅ Baby Outlet', waiting: 'សំណើចូលក្រុមរបស់អ្នកកំពុងរង់ចាំការអនុម័ត។', joined: 'បានផ្ញើសំណើ។ អ្នកគ្រប់គ្រងនឹងអនុម័តអ្នក។', offline: 'គ្មានការតភ្ជាប់។ សូមព្យាយាមម្ដងទៀត។', photo: 'រូបភាព',
-  st: { New: 'បានទទួល', 'Under Review': 'កំពុងពិនិត្យ', 'In Progress': 'កំពុងដោះស្រាយ', Resolved: 'បានដោះស្រាយ', Closed: 'បានបិទ' }
-};
+/* ---------- languages: words are in i18n.js ---------- */
+const { LANGS, CUST, TR } = window.FB_TEXT;
 const tgUser = (IN_TG && TG.initDataUnsafe && TG.initDataUnsafe.user) || {};
-let lang = store.get('lang', null) || (tgUser.language_code === 'km' ? 'km' : 'en');
-let T = lang === 'km' ? KM : EN;
+let lang = store.get('lang', 'km');
+if (!LANGS[lang]) lang = 'km';
+let T = CUST[lang];
+/** Translates English team text and server errors; {name} parts are filled from vars. */
+const t = (s, vars) => { const x = lang !== 'en' && TR[s] ? TR[s][lang === 'km' ? 0 : 1] : s; return vars ? x.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m)) : x; };
 
 /* ---------- constants ---------- */
 const STATUSES = ['New', 'Under Review', 'In Progress', 'Resolved', 'Closed'];
@@ -71,15 +47,19 @@ const isTeam = () => S.d && S.d.me.role !== 'customer' && !S.asCustomer;
 const hash = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 /* ---------- helpers ---------- */
-const LOC = () => (lang === 'km' && !isTeam() ? 'km-KH' : 'en-GB');
-const when = t => new Date(t).toLocaleString(LOC(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-const day = s => (s ? new Date(s.slice(0, 10) + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : 'none');
-const outletName = n => { if (!n) return isTeam() ? 'No specific outlet' : T.noOutlet; const o = S.d.outlets.find(x => x.name === n); return lang === 'km' && !isTeam() && o && o.km || n; };
-const catName = n => { const c = S.d.categories.find(x => x.name === n); return lang === 'km' && !isTeam() && c && c.km || n; };
-const person = id => (S.d.team.find(m => m.id === id) || { name: id ? 'Former team member' : 'Nobody yet' }).name;
+// Many phones have no Khmer dates built in, so the month names are written here.
+const KM_MONTHS = ['មករា', 'កុម្ភៈ', 'មីនា', 'មេសា', 'ឧសភា', 'មិថុនា', 'កក្កដា', 'សីហា', 'កញ្ញា', 'តុលា', 'វិច្ឆិកា', 'ធ្នូ'];
+const EN_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const dayOf = d => (lang === 'zh' ? `${d.getMonth() + 1}月${d.getDate()}日` : `${d.getDate()} ${(lang === 'km' ? KM_MONTHS : EN_MONTHS)[d.getMonth()]}`);
+const when = v => { const d = new Date(v); return `${dayOf(d)} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+const day = s => (s ? dayOf(new Date(s.slice(0, 10) + 'T12:00:00')) : t('none'));
+const label = (list, n) => { const o = (list || []).find(x => x.name === n); return (o && lang !== 'en' && o[lang]) || n; };
+const outletName = n => (n ? label(S.d.outlets, n) : isTeam() ? t('No specific outlet') : T.noOutlet);
+const catName = n => label(S.d.categories, n), deptName = n => label(S.d.departments, n), topicName = n => label(S.d.topics, n);
+const person = id => (S.d.team.find(m => m.id === id) || { name: t(id ? 'Former team member' : 'Nobody yet') }).name;
 const pending = c => !['Resolved', 'Closed'].includes(c.status);
 const late = c => pending(c) && !!c.due && c.due < S.d.today;
-const tag = s => `<span class="tag s${STATUSES.indexOf(s)}">${esc(isTeam() ? s : T.st[s])}</span>`;
+const tag = s => `<span class="tag s${STATUSES.indexOf(s)}">${esc(isTeam() ? t(s) : T.st[s])}</span>`;
 const opt = (v, label, cur) => `<option value="${esc(v)}"${String(v) === String(cur == null ? '\u0000' : cur) ? ' selected' : ''}>${esc(label)}</option>`;
 const haptic = t => { try { TG.HapticFeedback.notificationOccurred(t); } catch (e) {} };
 let toastT;
@@ -88,12 +68,12 @@ function toast(m) { const t = $('#toast'); t.textContent = m; t.hidden = false; 
 /* ---------- server ---------- */
 let demo;
 async function api(action, data) {
-  if (DEMO) return demo.api(S.persona, action, data);
+  if (DEMO) { try { return await demo.api(S.persona, action, data); } catch (e) { throw new Error(t(e.message)); } }
   let res;
   try { res = await fetch(CFG.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action, initData: TG.initData }, data)) }); }
   catch (e) { throw new Error(T.offline); }
   const j = await res.json();
-  if (!j.ok) throw new Error(j.error || 'Request failed');
+  if (!j.ok) throw new Error(t(j.error || 'Request failed'));
   return j;
 }
 /** Runs one button's request: blocks double taps, shows errors, keeps what was typed when it fails. */
@@ -103,16 +83,20 @@ async function run(btn, fn) {
   try { await fn(); } catch (e) { haptic('error'); toast(e.message); }
   S.busy = false; if (btn) btn.disabled = false;
 }
+function setLang(v) {
+  lang = v; T = CUST[v]; store.set('lang', v); if (DEMO) demoBar(); render();
+  if (!DEMO) api('setLang', { lang }).catch(() => {}); // so Telegram messages use the same language
+}
 async function load() { S.d = await api('bootstrap'); }
 
 /* ---------- frame ---------- */
 function render() {
   if (!S.d) return;
   const teamOk = S.d.me.role !== 'customer', tm = isTeam();
-  document.documentElement.lang = tm ? 'en' : lang;
-  const tabs = tm ? [['cases', 'Cases'], ['work', 'My work'], ['monitor', 'Monitor']].concat(S.d.me.role === 'admin' ? [['people', 'Team']] : []) : [['new', T.tabNew, 'share'], ['mine', T.tabMine, 'mine']];
+  document.documentElement.lang = lang === 'zh' ? 'zh-Hans' : lang;
+  const tabs = tm ? [['cases', t('Cases')], ['work', t('My work')], ['monitor', t('Monitor')]].concat(S.d.me.role === 'admin' ? [['people', t('Team')]] : []) : [['new', T.tabNew, 'share'], ['mine', T.tabMine, 'mine']];
   if (!tabs.some(t => t[0] === S.tab)) S.tab = tabs[0][0];
-  $('#top').innerHTML = `<div><b>${tm ? 'Customer feedback' : esc(T.brand)}</b>${teamOk ? `<button data-a="side">${tm ? 'Customer view' : 'Team view'}</button>` : ''}${tm ? '' : `<button data-a="lang">${T.switchLang}</button>`}</div>`;
+  $('#top').innerHTML = `<div><b>${tm ? t('Customer feedback') : 'Baby Outlet'}</b>${teamOk ? `<button data-a="side">${t(tm ? 'Customer view' : 'Team view')}</button>` : ''}<select id="lang" aria-label="${t('Language')}">${Object.entries(LANGS).map(([k, l]) => opt(k, l, lang)).join('')}</select></div>`;
   $('#tabs').innerHTML = tabs.map(([id, label, ic]) => `<button data-a="tab" data-v="${id}"${S.tab === id ? ' aria-current="page"' : ''}>${icon(ic || id)}${esc(label)}</button>`).join('');
   view.innerHTML = { new: vNew, mine: vMine, cases: vCases, work: vWork, monitor: vMonitor, people: vPeople }[S.tab]();
 }
@@ -146,7 +130,7 @@ function shrink(file) {
       const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
       URL.revokeObjectURL(url); ok(c.toDataURL('image/jpeg', 0.8));
     };
-    im.onerror = () => { URL.revokeObjectURL(url); no(new Error('This photo cannot be opened. Please choose another one.')); };
+    im.onerror = () => { URL.revokeObjectURL(url); no(new Error(T.badPhoto)); };
     im.src = url;
   });
 }
@@ -169,7 +153,7 @@ function vMine() {
   if (!S.d.mine.length) return `<div class="empty"><p>${T.none}</p><button class="btn small" style="margin-top:14px" data-a="tab" data-v="new">${T.tabNew}</button></div>`;
   return `<div class="list">${S.d.mine.map(c => `<button class="case" data-a="openMine" data-v="${esc(c.ref)}"><span class="h"><b>${esc(c.ref)}</b>${tag(c.status)}</span><p>${esc(c.message)}</p><span class="m"><span>${esc(catName(c.category))}</span><span>${esc(outletName(c.outlet))}</span><span>${when(c.at)}</span></span></button>`).join('')}</div>`;
 }
-const steps = c => { const n = STATUSES.indexOf(c.status); return `<ol class="steps">${STATUSES.map((s, i) => `<li class="${i <= n ? 'on' : ''}${i === n ? ' now' : ''}"${i === n ? ' aria-current="step"' : ''}>${esc(isTeam() ? s : T.st[s])}</li>`).join('')}</ol>`; };
+const steps = c => { const n = STATUSES.indexOf(c.status); return `<ol class="steps">${STATUSES.map((s, i) => `<li class="${i <= n ? 'on' : ''}${i === n ? ' now' : ''}"${i === n ? ' aria-current="step"' : ''}>${esc(isTeam() ? t(s) : T.st[s])}</li>`).join('')}</ol>`; };
 const photosHtml = c => c.photos ? `<div class="photos" style="margin-top:12px">${Array.from({ length: c.photos }, (_, i) => `<button class="ph" data-a="zoom" data-photo="${i}" aria-label="${T.photo} ${i + 1}"></button>`).join('')}</div>` : '';
 const page = (title, body) => `<div class="ph"><div class="bar"><button data-a="close" aria-label="${T.back}">${icon('back')}</button><h1>${esc(title)}</h1></div></div><div class="body">${body}</div>`;
 
@@ -181,7 +165,7 @@ function custPage() {
       <div class="two"><button type="button" class="btn ghost" data-a="answer" data-v="">${T.back}</button><button class="btn" type="submit">${T.confirm}</button></div></form>`}</section>`;
   return page(c.ref, `${ask}<section class="card"><h2>${T.progress}</h2>${steps(c)}</section>
     <section class="card"><h2>${T.yours}</h2><p class="msg">${esc(c.message)}</p>${photosHtml(c)}<p class="hint" style="margin-top:10px">${esc(catName(c.category))} · ${esc(outletName(c.outlet))} · ${when(c.at)}${c.receipt ? ` · ${T.receipt} ${esc(c.receipt)}` : ''}</p></section>
-    <section class="card"><h2>${T.history}</h2><ul class="line">${c.events.slice().reverse().map(e => `<li class="${esc(e.kind)}"><div class="t"><b>${e.kind === 'customer' ? T.you : e.kind === 'status' ? esc(T.st[e.status]) : T.team}</b><span>${when(e.at)}</span></div>${e.text ? `<p class="msg">${esc(e.text)}</p>` : ''}</li>`).join('')}</ul></section>
+    <section class="card"><h2>${T.history}</h2><ul class="line">${c.events.slice().reverse().map(e => `<li class="${esc(e.kind)}"><div class="t"><b>${e.kind === 'customer' ? T.you : e.kind === 'status' ? esc(T.st[e.status]) : 'Baby Outlet'}</b><span>${when(e.at)}</span></div>${e.text ? `<p class="msg">${esc(e.text)}</p>` : ''}</li>`).join('')}</ul></section>
     ${c.status === 'Closed' ? `<p class="hint center">${T.closedNote}</p>` : `<form class="card" data-form="reply"><label class="f"><span>${T.write}</span><textarea id="d-reply" data-d="reply" maxlength="2000" placeholder="${T.writePh}">${esc(S.draft.reply)}</textarea></label><button class="btn" type="submit">${T.sendMsg}</button></form>`}`);
 }
 
@@ -212,56 +196,62 @@ function took(r) {
 function tookMine(r) { S.cust = r.case; S.d.mine = S.d.mine.map(c => (c.ref === r.case.ref ? r.case : c)); haptic('success'); S.draft = {}; showSheet(true); }
 
 /* ---------- team: cases ---------- */
-const caseCard = c => `<button class="case" data-a="openCase" data-v="${esc(c.ref)}"><span class="h"><b>${esc(c.ref)}</b><span>${c.priority === 'High' && pending(c) ? '<span class="tag bad">High</span> ' : ''}${tag(c.status)}</span></span><p>${esc(c.message)}</p>
-  <span class="m"><span>${esc(c.category)}</span><span>${esc(outletName(c.outlet))}</span><span>${c.owner_id ? esc(person(c.owner_id)) : '<span class="bad">Nobody responsible</span>'}</span>${pending(c) ? `<span class="${late(c) ? 'bad' : ''}">${late(c) ? 'Overdue since' : 'Due'} ${day(c.due)}</span>` : ''}${c.rating ? `<span>${c.rating}/5 stars</span>` : ''}</span></button>`;
+const caseCard = c => `<button class="case" data-a="openCase" data-v="${esc(c.ref)}"><span class="h"><b>${esc(c.ref)}</b><span>${c.priority === 'High' && pending(c) ? '<span class="tag bad">' + t('High') + '</span> ' : ''}${tag(c.status)}</span></span><p>${esc(c.message)}</p>
+  <span class="m"><span>${esc(catName(c.category))}</span><span>${esc(outletName(c.outlet))}</span><span>${c.owner_id ? esc(person(c.owner_id)) : `<span class="bad">${t('Nobody responsible')}</span>`}</span>${pending(c) ? `<span class="${late(c) ? 'bad' : ''}">${t(late(c) ? 'Overdue since {d}' : 'Due {d}', { d: day(c.due) })}</span>` : ''}${c.rating ? `<span>${t('{n}/5 stars', { n: c.rating })}</span>` : ''}</span></button>`;
 const FILTERS = { Pending: pending, Overdue: late, 'Nobody responsible': c => pending(c) && !c.owner_id, 'Waiting for customer': c => c.status === 'Resolved', Closed: c => c.status === 'Closed', All: () => true };
 function vCases() {
   const base = S.d.cases.filter(c => S.fOutlet === '' || (S.fOutlet === '-' ? !c.outlet : c.outlet === S.fOutlet));
-  return `<div class="chips">${Object.keys(FILTERS).map(k => `<button data-a="filter" data-v="${k}" aria-pressed="${S.filter === k}">${k} ${base.filter(FILTERS[k]).length}</button>`).join('')}</div>
-    <div class="filters"><input type="search" id="q" placeholder="Search" aria-label="Search cases" value="${esc(S.q)}">${outletSelect('c-outlet', S.fOutlet)}</div><div id="caselist">${caseList(base)}</div>`;
+  return `<div class="chips">${Object.keys(FILTERS).map(k => `<button data-a="filter" data-v="${k}" aria-pressed="${S.filter === k}">${t(k)} ${base.filter(FILTERS[k]).length}</button>`).join('')}</div>
+    <div class="filters"><input type="search" id="q" placeholder="${t('Search')}" aria-label="${t('Search')}" value="${esc(S.q)}">${outletSelect('c-outlet', S.fOutlet)}</div><div id="caselist">${caseList(base)}</div>`;
 }
-const outletSelect = (id, cur) => `<select id="${id}" aria-label="Outlet">${opt('', 'All outlets', cur)}${S.d.outlets.map(o => opt(o.name, o.name, cur)).join('')}${opt('-', 'No specific outlet', cur)}</select>`;
+const outletSelect = (id, cur) => `<select id="${id}" aria-label="${t('Outlet')}">${opt('', t('All outlets'), cur)}${S.d.outlets.map(o => opt(o.name, outletName(o.name), cur)).join('')}${opt('-', t('No specific outlet'), cur)}</select>`;
 function caseList(base) {
   const q = S.q.trim().toLowerCase();
   let l = base.filter(FILTERS[S.filter]);
-  if (q) l = l.filter(c => [c.ref, c.message, c.name, c.outlet, c.category, c.topic, c.department, person(c.owner_id)].join(' ').toLowerCase().includes(q));
+  if (q) l = l.filter(c => [c.ref, c.message, c.name, c.outlet, outletName(c.outlet), c.category, catName(c.category), c.topic, topicName(c.topic), c.department, deptName(c.department), person(c.owner_id)].join(' ').toLowerCase().includes(q));
   if (['Pending', 'Overdue'].includes(S.filter)) l = l.slice().sort((a, b) => (a.due < b.due ? -1 : a.due > b.due ? 1 : 0));
-  if (!l.length) return '<p class="empty">No cases here.</p>';
-  return `<div class="list">${l.slice(0, S.limit).map(caseCard).join('')}</div>${l.length > S.limit ? `<p class="center"><button class="link" data-a="more">Show more (${l.length - S.limit})</button></p>` : ''}`;
+  if (!l.length) return `<p class="empty">${t('No cases here.')}</p>`;
+  return `<div class="list">${l.slice(0, S.limit).map(caseCard).join('')}</div>${l.length > S.limit ? `<p class="center"><button class="link" data-a="more">${t('Show more ({n})', { n: l.length - S.limit })}</button></p>` : ''}`;
 }
 function casePage() {
   const { case: c, events, tasks } = S.open, D = S.draft, dis = c.canManage ? '' : ' disabled';
-  const kinds = [['internal', 'Internal comment']].concat(c.canWork ? [['action', 'Action taken'], ['public', 'Message to customer']] : []);
+  const kinds = ['internal'].concat(c.canWork ? ['action', 'public'] : []);
   const next = STATUSES.slice(1).filter(s => s !== c.status && ((s !== 'Closed' && c.status !== 'Closed') || c.canManage));
-  return page(c.ref, `<section class="card"><div class="case" style="padding:0;cursor:default"><span class="h"><b>${esc(c.category)} · ${esc(outletName(c.outlet))}</b>${late(c) ? '<span class="tag bad">Overdue</span>' : ''}</span></div>
+  return page(c.ref, `<section class="card"><div class="case" style="padding:0;cursor:default"><span class="h"><b>${esc(catName(c.category))} · ${esc(outletName(c.outlet))}</b>${late(c) ? `<span class="tag bad">${t('Overdue')}</span>` : ''}</span></div>
       <p class="msg" style="margin-top:8px">${esc(c.message)}</p>${photosHtml(c)}
-      <dl><dt>Customer</dt><dd>${c.private ? (c.name ? esc(c.name) + ' (asked to stay private)' : 'Asked to stay private') : esc(c.name)}</dd>${c.phone ? `<dt>Phone</dt><dd><a href="tel:${esc(c.phone.replace(/[^+\d]/g, ''))}">${esc(c.phone)}</a></dd>` : c.hasPhone ? '<dt>Phone</dt><dd>Visible to managers of this case</dd>' : ''}${c.receipt ? `<dt>Receipt</dt><dd>${esc(c.receipt)}</dd>` : ''}<dt>Sent</dt><dd>${when(c.at)}</dd>${c.rating ? `<dt>Rating</dt><dd>${c.rating} of 5 stars</dd>` : ''}${c.reopened ? `<dt>Reopened</dt><dd>${c.reopened} time${c.reopened > 1 ? 's' : ''}</dd>` : ''}</dl></section>
-    <section class="card"><h2>Status</h2>${steps(c)}
-      ${c.canWork && next.length ? `<form data-form="status" style="margin-top:18px"><div class="seg">${next.map(s => `<button type="button" data-a="next" data-v="${s}" aria-pressed="${D.status === s}">${s}</button>`).join('')}</div>
-      ${D.status ? `<label class="f"><span>Message to the customer<small>${['Resolved', 'Closed'].includes(D.status) ? 'Required. Say what was done.' : 'Optional. They are told about the new status either way.'}</small></span><textarea id="d-status" data-d="statusText" maxlength="2000">${esc(D.statusText)}</textarea></label><button class="btn" type="submit">Change to ${esc(D.status)}</button>` : ''}</form>` : ''}
-      ${c.status === 'Resolved' ? '<p class="hint" style="margin-top:12px">Waiting for the customer to confirm. If they say it is not solved, the case reopens by itself.</p>' : ''}</section>
-    <section class="card"><h2>Responsibility</h2>${c.canWork ? `<form data-form="assign">
-      <label class="f"><span>Responsible person</span><select id="a-owner" name="owner_id"${dis}>${c.owner_id ? '' : opt('', 'Nobody yet', '')}${S.d.team.map(m => opt(m.id, `${m.name}, ${ROLE[m.role]}${m.outlet || m.department ? ' ' + (m.outlet || m.department) : ''}`, c.owner_id)).join('')}${c.owner_id && !S.d.team.some(m => m.id === c.owner_id) ? opt(c.owner_id, 'Former team member', c.owner_id) : ''}</select></label>
-      <div class="two"><label class="f"><span>Department</span><select id="a-dept" name="department"${dis}>${opts(S.d.departments, c.department)}</select></label><label class="f"><span>Target date</span><input type="date" id="a-due" name="due" value="${esc(c.due)}"${dis}></label>
-      <label class="f"><span>Topic</span><select id="a-topic" name="topic">${opt('', 'Not set', c.topic)}${opts(S.d.topics, c.topic)}</select></label><label class="f"><span>Priority</span><select id="a-prio" name="priority">${['High', 'Normal', 'Low'].map(p => opt(p, p, c.priority)).join('')}</select></label></div>
-      <button class="btn ghost" type="submit">Save</button></form>` : `<dl><dt>Person</dt><dd>${esc(person(c.owner_id))}</dd><dt>Department</dt><dd>${esc(c.department)}</dd><dt>Target date</dt><dd>${day(c.due)}</dd><dt>Topic</dt><dd>${esc(c.topic || 'Not set')}</dd></dl>`}</section>
-    <section class="card"><h2>Tasks</h2><div>${tasks.map(t => taskRow(t, c)).join('') || '<p class="hint">No tasks yet.</p>'}</div>
-      ${c.canWork ? `<form data-form="task" style="margin-top:12px"><label class="f"><span>New task</span><input type="text" id="t-text" data-d="taskText" maxlength="500" value="${esc(D.taskText)}"></label><div class="two"><label class="f"><span>For</span><select id="t-who" name="assignee_id">${S.d.team.map(m => opt(m.id, m.name, S.d.me.id)).join('')}</select></label><label class="f"><span>Due</span><input type="date" id="t-due" name="due" value="${esc(pending(c) ? c.due : S.d.today)}"></label></div><button class="btn ghost" type="submit">Add task</button></form>` : ''}</section>
-    <form class="card" data-form="event"><h2>Add an update</h2><div class="seg">${kinds.map(([k, l]) => `<button type="button" data-a="kind" data-v="${k}" aria-pressed="${D.kind === k}">${l}</button>`).join('')}</div>
-      <label class="f"><small>${D.kind === 'public' ? 'The customer gets this on Telegram.' : 'Only the team sees this.'}</small><textarea id="d-event" data-d="eventText" aria-label="Update" maxlength="2000">${esc(D.eventText)}</textarea></label><button class="btn" type="submit">${D.kind === 'public' ? 'Send to customer' : 'Save update'}</button></form>
-    <section class="card"><h2>History</h2><ul class="line">${events.slice().reverse().map(e => `<li class="${esc(e.kind)}"><div class="t"><b>${e.kind === 'status' ? esc(e.status) : KIND[e.kind] || esc(e.kind)}</b><span>${esc(e.by)}, ${when(e.at)}</span></div>${e.text ? `<p class="msg">${esc(e.text)}</p>` : ''}</li>`).join('')}</ul></section>`);
+      <dl><dt>${t('Customer')}</dt><dd>${c.private ? (c.name ? esc(c.name) + ' · ' : '') + t('Asked to stay private') : esc(c.name)}</dd>${c.phone ? `<dt>${t('Phone')}</dt><dd><a href="tel:${esc(c.phone.replace(/[^+\d]/g, ''))}">${esc(c.phone)}</a></dd>` : c.hasPhone ? `<dt>${t('Phone')}</dt><dd>${t('Visible to managers of this case')}</dd>` : ''}${c.receipt ? `<dt>${t('Receipt')}</dt><dd>${esc(c.receipt)}</dd>` : ''}<dt>${t('Sent')}</dt><dd>${when(c.at)}</dd>${c.rating ? `<dt>${t('Rating')}</dt><dd>${t('{n}/5 stars', { n: c.rating })}</dd>` : ''}${c.reopened ? `<dt>${t('Reopened')}</dt><dd>${t('{n} times', { n: c.reopened })}</dd>` : ''}</dl></section>
+    <section class="card"><h2>${t('Status')}</h2>${steps(c)}
+      ${c.canWork && next.length ? `<form data-form="status" style="margin-top:18px"><div class="seg">${next.map(s => `<button type="button" data-a="next" data-v="${s}" aria-pressed="${D.status === s}">${t(s)}</button>`).join('')}</div>
+      ${D.status ? `<label class="f"><span>${t('Message to the customer')}<small>${t(['Resolved', 'Closed'].includes(D.status) ? 'Required. Say what was done.' : 'Optional. They are told about the new status either way.')}</small></span><textarea id="d-status" data-d="statusText" maxlength="2000">${esc(D.statusText)}</textarea></label><button class="btn" type="submit">${t('Change to {s}', { s: t(D.status) })}</button>` : ''}</form>` : ''}
+      ${c.status === 'Resolved' ? `<p class="hint" style="margin-top:12px">${t('Waiting for the customer to confirm. If they say it is not solved, the case reopens by itself.')}</p>` : ''}</section>
+    <section class="card"><h2>${t('Responsibility')}</h2>${c.canWork ? `<form data-form="assign">
+      <label class="f"><span>${t('Responsible person')}</span><select id="a-owner" name="owner_id"${dis}>${c.owner_id ? '' : opt('', t('Nobody yet'), '')}${S.d.team.map(m => opt(m.id, `${m.name}, ${t(ROLE[m.role])}${m.outlet || m.department ? ' ' + (m.outlet ? outletName(m.outlet) : deptName(m.department)) : ''}`, c.owner_id)).join('')}${c.owner_id && !S.d.team.some(m => m.id === c.owner_id) ? opt(c.owner_id, t('Former team member'), c.owner_id) : ''}</select></label>
+      <div class="two"><label class="f"><span>${t('Department')}</span><select id="a-dept" name="department"${dis}>${opts(S.d.departments, c.department)}</select></label><label class="f"><span>${t('Target date')}</span><input type="date" id="a-due" name="due" value="${esc(c.due)}"${dis}></label>
+      <label class="f"><span>${t('Topic')}</span><select id="a-topic" name="topic">${opt('', t('Not set'), c.topic)}${opts(S.d.topics, c.topic)}</select></label><label class="f"><span>${t('Priority')}</span><select id="a-prio" name="priority">${['High', 'Normal', 'Low'].map(p => opt(p, t(p), c.priority)).join('')}</select></label></div>
+      <button class="btn ghost" type="submit">${t('Save')}</button></form>` : `<dl><dt>${t('Responsible person')}</dt><dd>${esc(person(c.owner_id))}</dd><dt>${t('Department')}</dt><dd>${esc(deptName(c.department))}</dd><dt>${t('Target date')}</dt><dd>${day(c.due)}</dd><dt>${t('Topic')}</dt><dd>${esc(topicName(c.topic) || t('Not set'))}</dd></dl>`}</section>
+    <section class="card"><h2>${t('Tasks')}</h2><div>${tasks.map(k => taskRow(k, c)).join('') || `<p class="hint">${t('No tasks yet.')}</p>`}</div>
+      ${c.canWork ? `<form data-form="task" style="margin-top:12px"><label class="f"><span>${t('New task')}</span><input type="text" id="t-text" data-d="taskText" maxlength="500" value="${esc(D.taskText)}"></label><div class="two"><label class="f"><span>${t('For')}</span><select id="t-who" name="assignee_id">${S.d.team.map(m => opt(m.id, m.name, S.d.me.id)).join('')}</select></label><label class="f"><span>${t('Due')}</span><input type="date" id="t-due" name="due" value="${esc(pending(c) ? c.due : S.d.today)}"></label></div><button class="btn ghost" type="submit">${t('Add task')}</button></form>` : ''}</section>
+    <form class="card" data-form="event"><h2>${t('Add an update')}</h2><div class="seg">${kinds.map(k => `<button type="button" data-a="kind" data-v="${k}" aria-pressed="${D.kind === k}">${t(KIND[k])}</button>`).join('')}</div>
+      <label class="f"><small>${t(D.kind === 'public' ? 'The customer gets this on Telegram.' : 'Only the team sees this.')}</small><textarea id="d-event" data-d="eventText" aria-label="${t('Update')}" maxlength="2000">${esc(D.eventText)}</textarea></label><button class="btn" type="submit">${t(D.kind === 'public' ? 'Send to customer' : 'Save update')}</button></form>
+    <section class="card"><h2>${t('History')}</h2><ul class="line">${events.slice().reverse().map(e => `<li class="${esc(e.kind)}"><div class="t"><b>${e.kind === 'status' ? esc(t(e.status)) : t(KIND[e.kind])}</b><span>${esc(e.by === 'Customer' ? t('Customer') : e.by)}, ${when(e.at)}</span></div>${e.text ? `<p class="msg">${esc(evText(e))}</p>` : ''}</li>`).join('')}</ul></section>`);
 }
-const opts = (list, cur) => (cur && !list.includes(cur) ? [cur] : []).concat(list).map(v => opt(v, v, cur)).join('');
-const taskRow = (t, c, link) => `<div class="task"><input type="checkbox" id="k-${esc(t.id)}${link ? 'w' : ''}" data-task="${esc(t.id)}"${t.done ? ' checked' : ''}${t.assignee_id === S.d.me.id || (c && c.canWork) ? '' : ' disabled'} aria-label="Done"><div><label for="k-${esc(t.id)}${link ? 'w' : ''}">${t.done ? `<s>${esc(t.text)}</s>` : esc(t.text)}</label><p class="hint">${esc(person(t.assignee_id))}, due ${day(t.due)}${!t.done && t.due < S.d.today ? ' <span class="tag bad">Late</span>' : ''}</p>${link ? `<button class="link" data-a="openCase" data-v="${esc(t.ref)}">Open ${esc(t.ref)}</button>` : ''}</div></div>`;
+const opts = (list, cur) => (cur && !list.some(o => (o.name || o) === cur) ? [cur] : []).concat(list).map(o => (o.name ? opt(o.name, label([o], o.name), cur) : opt(o, o, cur))).join('');
+/** Responsibility and task lines are stored in English in the Sheet and shown in the reader's language. */
+function evText(e) {
+  if (e.kind === 'assign') return e.text.split('\n').map(l => { const m = l.match(/^([\w ]+): (.*) → (.*)$/); if (!m) return l; const v = x => (x === 'none' || x === 'nobody' ? t(x) : m[1] === 'Topic' ? topicName(x) : m[1] === 'Department' ? deptName(x) : m[1] === 'Priority' ? t(x) : m[1] === 'Target date' ? day(x) : x); return `${t(m[1])}: ${v(m[2])} → ${v(m[3])}`; }).join('\n');
+  if (e.kind === 'task') { const f = e.text.match(/^Task for (.*?): ([^]*)$/), d = e.text.match(/^(Task done|Task reopened): ([^]*)$/); return f ? `${t('Task for {n}', { n: f[1] })}: ${f[2]}` : d ? `${t(d[1])}: ${d[2]}` : e.text; }
+  return e.text;
+}
+const taskRow = (k, c, link) => `<div class="task"><input type="checkbox" id="k-${esc(k.id)}${link ? 'w' : ''}" data-task="${esc(k.id)}"${k.done ? ' checked' : ''}${k.assignee_id === S.d.me.id || (c && c.canWork) ? '' : ' disabled'} aria-label="${t('Done')}"><div><label for="k-${esc(k.id)}${link ? 'w' : ''}">${k.done ? `<s>${esc(k.text)}</s>` : esc(k.text)}</label><p class="hint">${esc(person(k.assignee_id))}, ${t('Due {d}', { d: day(k.due) })}${!k.done && k.due < S.d.today ? ` <span class="tag bad">${t('Late')}</span>` : ''}</p>${link ? `<button class="link" data-a="openCase" data-v="${esc(k.ref)}">${t('Open {r}', { r: esc(k.ref) })}</button>` : ''}</div></div>`;
 
 /* ---------- team: my work ---------- */
 function vWork() {
   const me = S.d.me, mine = S.d.cases.filter(c => pending(c) && c.owner_id === me.id).sort((a, b) => (a.due < b.due ? -1 : 1));
   const tasks = S.d.tasks.filter(t => t.assignee_id === me.id && !t.done).sort((a, b) => (a.due < b.due ? -1 : 1));
   const near = S.d.cases.filter(c => pending(c) && c.owner_id !== me.id && ((me.outlet && c.outlet === me.outlet) || (me.department && c.department === me.department)));
-  return `<section class="card"><h2>My tasks (${tasks.length})</h2>${tasks.map(t => taskRow(t, null, true)).join('') || '<p class="hint">No open tasks.</p>'}</section>
-    <h2 style="margin:18px 0 10px">Cases I am responsible for (${mine.length})</h2><div class="list">${mine.map(caseCard).join('') || '<p class="empty">None right now.</p>'}</div>
-    ${me.outlet || me.department ? `<h2 style="margin:22px 0 10px">Others in ${esc(me.outlet || me.department)} (${near.length})</h2><div class="list">${near.map(caseCard).join('') || '<p class="empty">None right now.</p>'}</div>` : ''}`;
+  return `<section class="card"><h2>${t('My tasks ({n})', { n: tasks.length })}</h2>${tasks.map(k => taskRow(k, null, true)).join('') || `<p class="hint">${t('No open tasks.')}</p>`}</section>
+    <h2 style="margin:18px 0 10px">${t('Cases I am responsible for ({n})', { n: mine.length })}</h2><div class="list">${mine.map(caseCard).join('') || `<p class="empty">${t('None right now.')}</p>`}</div>
+    ${me.outlet || me.department ? `<h2 style="margin:22px 0 10px">${t('Others in {o} ({n})', { o: esc(me.outlet ? outletName(me.outlet) : deptName(me.department)), n: near.length })}</h2><div class="list">${near.map(caseCard).join('') || `<p class="empty">${t('None right now.')}</p>`}</div>` : ''}`;
 }
 
 /* ---------- team: monitor ---------- */
@@ -277,35 +267,34 @@ function vMonitor() {
   const people = group(open.filter(c => c.owner_id), 'owner_id'), maxP = Math.max(1, ...people.map(x => x[1].length));
   const weeks = Math.min(8, Math.ceil(S.period / 7)), wk = Array.from({ length: weeks }, (_, i) => { const b = Date.now() - (weeks - 1 - i) * 6048e5, a = b - 6048e5; return { n: all.filter(c => new Date(c.at) > a && new Date(c.at) <= b).length, l: new Date(a + 864e5) }; }), maxW = Math.max(1, ...wk.map(w => w.n));
   const split = (l, max) => { const n = l.filter(late).length, r = l.length - n; return `<i>${r ? `<u style="width:${r / max * 100}%"></u>` : ''}${n ? `<u class="late" style="width:${n / max * 100}%"></u>` : ''}</i>`; };
-  const lateTxt = l => { const n = l.filter(late).length; return `${l.length} pending${n ? `, ${n} overdue` : ''}`; };
-  const key = '<p class="key"><span><i style="background:var(--c-open)"></i>On time</span><span><i style="background:var(--c-late)"></i>Overdue</span></p>';
+  const lateTxt = l => { const n = l.filter(late).length; return t(n ? '{n} pending, {m} overdue' : '{n} pending', { n: l.length, m: n }); };
+  const key = `<p class="key"><span><i style="background:var(--c-open)"></i>${t('On time')}</span><span><i style="background:var(--c-late)"></i>${t('Overdue')}</span></p>`;
   const fig = (v, l, bad) => `<div class="fig${bad ? ' bad' : ''}"><b>${v}</b><span>${l}</span></div>`;
-  const now = (k, l, bad) => { const n = all.filter(FILTERS[k]).length; return `<button class="fig${bad && n ? ' bad' : ''}" data-a="drill" data-v="${k}"><b>${n}</b><span>${l}</span></button>`; };
-  return `<div class="filters"><select id="m-period" aria-label="Period">${[[7, 'Last 7 days'], [30, 'Last 30 days'], [90, 'Last 90 days'], [365, 'Last 12 months']].map(([v, l]) => opt(v, l, S.period)).join('')}</select>${outletSelect('m-outlet', S.mOutlet)}</div>
-    <section class="card"><h2>Right now</h2><div class="now4">${now('Pending', 'Pending')}${now('Overdue', 'Overdue', 1)}${now('Nobody responsible', 'Nobody responsible', 1)}${now('Waiting for customer', 'Waiting for customer')}</div></section>
-    <section class="card"><h2>In this period</h2><div class="now4">${fig(inP.length, 'Received')}${fig(inP.length ? Math.round(solved.length / inP.length * 100) + '%' : '–', 'Resolved')}${fig(f1(avg(days)), 'Days to resolve, average')}${fig(f1(avg(rated.map(c => c.rating))), `Customer rating of 5, from ${rated.length}`)}</div></section>
-    <section class="card"><h2>Recurring problems</h2><div class="bars">${byTopic.map(([k, l]) => `<button data-a="topic" data-v="${esc(k)}"><span class="l"><b>${esc(k)}</b><span>${l.length}</span></span><i><u style="width:${l.length / maxT * 100}%"></u></i><span class="hint">${group(l, 'outlet').slice(0, 3).map(([o, x]) => `${esc(outletName(o))} ${x.length}`).join(', ')}</span></button>`).join('') || '<p class="hint">Set a topic on cases to see which problems repeat.</p>'}</div>${untagged && byTopic.length ? `<p class="hint">${untagged} case${untagged > 1 ? 's have' : ' has'} no topic yet.</p>` : ''}</section>
-    <section class="card"><h2>Pending by outlet</h2>${key}<div class="bars" style="margin-top:12px">${byOutlet.map(([k, l]) => `<button data-a="outletDrill" data-v="${esc(k || '-')}"><span class="l"><b>${esc(outletName(k))}</b><span>${lateTxt(l)}</span></span>${split(l, maxO)}</button>`).join('') || '<p class="hint">Nothing pending.</p>'}</div></section>
-    <section class="card"><h2>Pending by responsible person</h2>${key}<div class="bars" style="margin-top:12px">${people.map(([k, l]) => `<div><span class="l"><b>${esc(person(k))}</b><span>${lateTxt(l)}</span></span>${split(l, maxP)}</div>`).join('') || '<p class="hint">Nobody has pending cases.</p>'}</div></section>
-    <section class="card"><h2>Received by category</h2><div class="bars">${byCat.map(([k, l]) => `<div><span class="l"><b>${esc(k)}</b><span>${l.length}</span></span><i><u style="width:${l.length / maxC * 100}%"></u></i></div>`).join('') || '<p class="hint">Nothing received in this period.</p>'}</div></section>
-    <section class="card"><h2>Received per week</h2><div class="cols">${wk.map(w => `<div><b>${w.n}</b><u style="height:${w.n / maxW * 100}px"></u><span>${w.l.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</span></div>`).join('')}</div></section>`;
+  const now = (k, bad) => { const n = all.filter(FILTERS[k]).length; return `<button class="fig${bad && n ? ' bad' : ''}" data-a="drill" data-v="${k}"><b>${n}</b><span>${t(k)}</span></button>`; };
+  return `<div class="filters"><select id="m-period" aria-label="${t('Period')}">${[[7, 'Last 7 days'], [30, 'Last 30 days'], [90, 'Last 90 days'], [365, 'Last 12 months']].map(([v, l]) => opt(v, t(l), S.period)).join('')}</select>${outletSelect('m-outlet', S.mOutlet)}</div>
+    <section class="card"><h2>${t('Right now')}</h2><div class="now4">${now('Pending')}${now('Overdue', 1)}${now('Nobody responsible', 1)}${now('Waiting for customer')}</div></section>
+    <section class="card"><h2>${t('In this period')}</h2><div class="now4">${fig(inP.length, t('Received'))}${fig(inP.length ? Math.round(solved.length / inP.length * 100) + '%' : '–', t('Resolved'))}${fig(f1(avg(days)), t('Days to resolve, average'))}${fig(f1(avg(rated.map(c => c.rating))), t('Customer rating of 5, from {n}', { n: rated.length }))}</div></section>
+    <section class="card"><h2>${t('Recurring problems')}</h2><div class="bars">${byTopic.map(([k, l]) => `<button data-a="topic" data-v="${esc(k)}"><span class="l"><b>${esc(topicName(k))}</b><span>${l.length}</span></span><i><u style="width:${l.length / maxT * 100}%"></u></i><span class="hint">${group(l, 'outlet').slice(0, 3).map(([o, x]) => `${esc(outletName(o))} ${x.length}`).join(', ')}</span></button>`).join('') || `<p class="hint">${t('Set a topic on cases to see which problems repeat.')}</p>`}</div>${untagged && byTopic.length ? `<p class="hint">${t('Cases with no topic yet: {n}', { n: untagged })}</p>` : ''}</section>
+    <section class="card"><h2>${t('Pending by outlet')}</h2>${key}<div class="bars" style="margin-top:12px">${byOutlet.map(([k, l]) => `<button data-a="outletDrill" data-v="${esc(k || '-')}"><span class="l"><b>${esc(outletName(k))}</b><span>${lateTxt(l)}</span></span>${split(l, maxO)}</button>`).join('') || `<p class="hint">${t('Nothing pending.')}</p>`}</div></section>
+    <section class="card"><h2>${t('Pending by responsible person')}</h2>${key}<div class="bars" style="margin-top:12px">${people.map(([k, l]) => `<div><span class="l"><b>${esc(person(k))}</b><span>${lateTxt(l)}</span></span>${split(l, maxP)}</div>`).join('') || `<p class="hint">${t('Nobody has pending cases.')}</p>`}</div></section>
+    <section class="card"><h2>${t('Received by category')}</h2><div class="bars">${byCat.map(([k, l]) => `<div><span class="l"><b>${esc(catName(k))}</b><span>${l.length}</span></span><i><u style="width:${l.length / maxC * 100}%"></u></i></div>`).join('') || `<p class="hint">${t('Nothing received in this period.')}</p>`}</div></section>
+    <section class="card"><h2>${t('Received per week')}</h2><div class="cols">${wk.map(w => `<div><b>${w.n}</b><u style="height:${w.n / maxW * 100}px"></u><span>${w.l.getDate()}/${w.l.getMonth() + 1}</span></div>`).join('')}</div></section>`;
 }
 
 /* ---------- admin: team members ---------- */
 function vPeople() {
   const m = S.d.members.slice().sort((a, b) => a.active - b.active);
-  return `<p class="hint" style="margin-bottom:12px">Colleagues open the bot, tap Feedback, then "${EN.join}" at the bottom. They appear here for you to approve.</p><div class="list">${m.map(p => `<form class="card" data-form="member" data-id="${esc(p.id)}" style="margin:0"><h2>${esc(p.name)} ${p.active ? '' : `<span class="tag ${p.role ? '' : 's0'}">${p.role ? 'Switched off' : 'New request'}</span>`}</h2>
-    <label class="f"><span>Role</span><select id="r-${esc(p.id)}" name="role">${opt('', 'Choose a role', p.role)}${Object.entries(ROLE).map(([k, l]) => opt(k, l, p.role)).join('')}</select></label>
-    <div class="two"><label class="f"><span>Outlet<small>Staff and outlet managers</small></span><select id="o-${esc(p.id)}" name="outlet">${opt('', 'None', p.outlet)}${opts(S.d.outlets.map(o => o.name), p.outlet)}</select></label>
-    <label class="f"><span>Department<small>Department managers</small></span><select id="d-${esc(p.id)}" name="department">${opt('', 'None', p.department)}${opts(S.d.departments, p.department)}</select></label></div>
-    <label class="check"><input type="checkbox" id="x-${esc(p.id)}" name="active"${p.active || !p.role ? ' checked' : ''}><span>Has access</span></label><button class="btn ghost" type="submit">Save</button></form>`).join('')}</div>`;
+  return `<p class="hint" style="margin-bottom:12px">${t('Colleagues open the bot, tap Feedback, then "{j}" at the bottom. They appear here for you to approve.', { j: T.join })}</p><div class="list">${m.map(p => `<form class="card" data-form="member" data-id="${esc(p.id)}" style="margin:0"><h2>${esc(p.name)} ${p.active ? '' : `<span class="tag ${p.role ? '' : 's0'}">${t(p.role ? 'Switched off' : 'New request')}</span>`}</h2>
+    <label class="f"><span>${t('Role')}</span><select id="r-${esc(p.id)}" name="role">${opt('', t('Choose a role'), p.role)}${Object.entries(ROLE).map(([k, l]) => opt(k, t(l), p.role)).join('')}</select></label>
+    <div class="two"><label class="f"><span>${t('Outlet')}<small>${t('Staff and outlet managers')}</small></span><select id="o-${esc(p.id)}" name="outlet">${opt('', t('None'), p.outlet)}${opts(S.d.outlets, p.outlet)}</select></label>
+    <label class="f"><span>${t('Department')}<small>${t('Department managers')}</small></span><select id="d-${esc(p.id)}" name="department">${opt('', t('None'), p.department)}${opts(S.d.departments, p.department)}</select></label></div>
+    <label class="check"><input type="checkbox" id="x-${esc(p.id)}" name="active"${p.active || !p.role ? ' checked' : ''}><span>${t('Has access')}</span></label><button class="btn ghost" type="submit">${t('Save')}</button></form>`).join('')}</div>`;
 }
 
 /* ---------- clicks, typing, forms ---------- */
 const ACT = {
   tab: v => { S.tab = v; S.sent = ''; render(); scrollTo(0, 0); if (!DEMO) refresh(); },
   side: () => { S.asCustomer = !S.asCustomer; S.tab = ''; render(); scrollTo(0, 0); },
-  lang: () => { lang = lang === 'km' ? 'en' : 'km'; T = lang === 'km' ? KM : EN; store.set('lang', lang); render(); },
   cat: (v, b) => { S.form.category = v; saveDraft(); document.querySelectorAll('.cats button').forEach(x => x.setAttribute('aria-pressed', x === b)); },
   rmPhoto: v => { S.form.photos.splice(+v, 1); render(); },
   copy: v => { navigator.clipboard.writeText(v).then(() => toast(T.copied), () => toast(v)); },
@@ -320,7 +309,7 @@ const ACT = {
   drill: v => { S.filter = v; S.fOutlet = S.mOutlet; S.q = ''; S.limit = 40; S.tab = 'cases'; render(); scrollTo(0, 0); },
   outletDrill: v => { S.filter = 'Pending'; S.fOutlet = v; S.q = ''; S.tab = 'cases'; render(); scrollTo(0, 0); },
   topic: v => { S.filter = 'All'; S.fOutlet = S.mOutlet; S.q = v; S.tab = 'cases'; render(); scrollTo(0, 0); },
-  join: (v, b) => run(b, async () => { const r = await api('joinTeam'); await load(); toast(r.role === 'admin' ? 'You are now the admin.' : T.joined); S.tab = ''; render(); })
+  join: (v, b) => run(b, async () => { const r = await api('joinTeam', { lang }); await load(); toast(r.role === 'admin' ? t('You are now the admin.') : T.joined); S.tab = ''; render(); })
 };
 document.addEventListener('click', e => {
   if (e.target.closest('#viewer')) { $('#viewer').hidden = true; return; }
@@ -336,18 +325,19 @@ document.addEventListener('input', e => {
   else if (t.id === 'q') { S.q = t.value; $('#caselist').innerHTML = caseList(S.d.cases.filter(c => S.fOutlet === '' || (S.fOutlet === '-' ? !c.outlet : c.outlet === S.fOutlet))); }
 });
 document.addEventListener('change', async e => {
-  const t = e.target;
-  if (t.id === 'c-outlet') { S.fOutlet = t.value; render(); }
-  else if (t.id === 'm-outlet') { S.mOutlet = t.value; render(); }
-  else if (t.id === 'm-period') { S.period = +t.value; render(); }
-  else if (t.id === 'persona') { S.persona = t.value; S.sent = ''; S.asCustomer = false; S.tab = ''; S.fOutlet = S.mOutlet = S.q = ''; S.filter = 'Pending'; if (!sheetEl.hidden) closeSheet(); await load(); render(); scrollTo(0, 0); }
-  else if (t.id === 'f-photos') {
-    for (const f of Array.from(t.files).slice(0, 4 - S.form.photos.length)) { try { S.form.photos.push(await shrink(f)); } catch (x) { toast(x.message); } }
+  const el = e.target;
+  if (el.id === 'lang') setLang(el.value);
+  else if (el.id === 'c-outlet') { S.fOutlet = el.value; render(); }
+  else if (el.id === 'm-outlet') { S.mOutlet = el.value; render(); }
+  else if (el.id === 'm-period') { S.period = +el.value; render(); }
+  else if (el.id === 'persona') { S.persona = el.value; S.sent = ''; S.asCustomer = false; S.tab = ''; S.fOutlet = S.mOutlet = S.q = ''; S.filter = 'Pending'; if (!sheetEl.hidden) closeSheet(); await load(); render(); scrollTo(0, 0); }
+  else if (el.id === 'f-photos') {
+    for (const f of Array.from(el.files).slice(0, 4 - S.form.photos.length)) { try { S.form.photos.push(await shrink(f)); } catch (x) { toast(x.message); } }
     render();
-  } else if (t.dataset.task) {
+  } else if (el.dataset.task) {
     const inSheet = !sheetEl.hidden;
-    await run(t, async () => { const r = await api('toggleTask', { id: t.dataset.task, done: t.checked }); if (inSheet) took(r); else { S.d.tasks = S.d.tasks.map(x => r.tasks.find(y => y.id === x.id) || x); render(); } });
-    if (t.isConnected) { const k = S.d.tasks.find(x => x.id === t.dataset.task); if (k) t.checked = k.done; }
+    await run(el, async () => { const r = await api('toggleTask', { id: el.dataset.task, done: el.checked }); if (inSheet) took(r); else { S.d.tasks = S.d.tasks.map(x => r.tasks.find(y => y.id === x.id) || x); render(); } });
+    if (el.isConnected) { const k = S.d.tasks.find(x => x.id === el.dataset.task); if (k) el.checked = k.done; }
   }
 });
 const FORMS = {
@@ -359,11 +349,11 @@ const FORMS = {
     if (!yes && !(S.draft.answerText || '').trim()) throw new Error(T.noNote);
     tookMine(await api('confirm', { ref: S.cust.ref, solved: yes, rating: S.draft.stars, text: S.draft.answerText }));
   },
-  status: async () => { const r = await api('setStatus', { ref: S.open.case.ref, status: S.draft.status, text: S.draft.statusText }); S.draft.status = S.draft.statusText = ''; took(r); toast('Status changed. The customer has been told.'); },
-  assign: async f => { const d = { ref: S.open.case.ref }; ['owner_id', 'department', 'due', 'topic', 'priority'].forEach(k => { const el = f.elements[k]; if (el && !el.disabled) d[k] = el.value; }); took(await api('assign', d)); toast('Saved'); },
-  task: async f => { const r = await api('addTask', { ref: S.open.case.ref, text: S.draft.taskText, assignee_id: f.elements.assignee_id.value, due: f.elements.due.value }); S.draft.taskText = ''; took(r); toast('Task added'); },
-  event: async () => { const r = await api('addEvent', { ref: S.open.case.ref, kind: S.draft.kind, text: S.draft.eventText }); S.draft.eventText = ''; took(r); toast(S.draft.kind === 'public' ? 'Sent to the customer' : 'Saved'); },
-  member: async f => { const r = await api('saveMember', { id: f.dataset.id, role: f.elements.role.value, outlet: f.elements.outlet.value, department: f.elements.department.value, active: f.elements.active.checked }); await load(); S.d.members = r.members; render(); toast('Saved'); }
+  status: async () => { const r = await api('setStatus', { ref: S.open.case.ref, status: S.draft.status, text: S.draft.statusText }); S.draft.status = S.draft.statusText = ''; took(r); toast(t('Status changed. The customer has been told.')); },
+  assign: async f => { const d = { ref: S.open.case.ref }; ['owner_id', 'department', 'due', 'topic', 'priority'].forEach(k => { const el = f.elements[k]; if (el && !el.disabled) d[k] = el.value; }); took(await api('assign', d)); toast(t('Saved')); },
+  task: async f => { const r = await api('addTask', { ref: S.open.case.ref, text: S.draft.taskText, assignee_id: f.elements.assignee_id.value, due: f.elements.due.value }); S.draft.taskText = ''; took(r); toast(t('Task added')); },
+  event: async () => { const r = await api('addEvent', { ref: S.open.case.ref, kind: S.draft.kind, text: S.draft.eventText }); S.draft.eventText = ''; took(r); toast(t(S.draft.kind === 'public' ? 'Sent to the customer' : 'Saved')); },
+  member: async f => { const r = await api('saveMember', { id: f.dataset.id, role: f.elements.role.value, outlet: f.elements.outlet.value, department: f.elements.department.value, active: f.elements.active.checked }); await load(); S.d.members = r.members; render(); toast(t('Saved')); }
 };
 document.addEventListener('submit', e => { e.preventDefault(); const f = e.target, b = f.querySelector('[type=submit]'); run(b, () => FORMS[f.dataset.form](f, b)); });
 
@@ -375,7 +365,7 @@ async function refresh() {
 }
 
 /* ---------- start ---------- */
-const script = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('Could not load the demo.')); document.head.append(s); });
+const script = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error(t('Could not load the demo.'))); document.head.append(s); });
 async function startDemoMode() {
   if (!window.compileBackend) {
     await script('demo/gas-mock.js'); await script('demo/demo.js');
@@ -384,8 +374,11 @@ async function startDemoMode() {
     document.head.append(s);
   }
   demo = window.startDemo(window.compileBackend);
+  demoBar();
+}
+function demoBar() {
   const bar = $('#demobar');
-  bar.innerHTML = `<label for="persona"><span>View sample as</span><select id="persona">${[['customer', 'Customer']].concat(Object.entries(ROLE).filter(([k]) => k !== 'management')).map(([k, l]) => opt(k, l, S.persona)).join('')}</select></label>`;
+  bar.innerHTML = `<label for="persona"><span>${t('View sample as')}</span><select id="persona">${[['customer', 'Customer']].concat(Object.entries(ROLE).filter(([k]) => k !== 'management')).map(([k, l]) => opt(k, t(l), S.persona)).join('')}</select></label>`;
   bar.hidden = false;
 }
 /* The demo runs the backend file unchanged and only swaps the sign-in and the clock. */
@@ -393,8 +386,8 @@ const DEMO_WRAP = ['window.compileBackend=function(gas,caller,clock){const{Sprea
 (async () => {
   try {
     if (!DEMO && !IN_TG) {
-      view.innerHTML = `<section class="card done">${BUBBLE}<h1>Baby Outlet Feedback</h1><p style="margin:10px 0 18px">Please open this page in Telegram.<br>សូមបើកទំព័រនេះនៅក្នុង Telegram។</p></section>`;
-      if (/^https:\/\/t\.me\//.test(CFG.BOT_URL || '')) { const a = document.createElement('a'); a.href = CFG.BOT_URL; a.textContent = 'Open in Telegram'; a.className = 'btn'; a.style.cssText = 'display:block;text-decoration:none'; view.firstElementChild.append(a); }
+      view.innerHTML = `<section class="card done">${BUBBLE}<h1>Baby Outlet Feedback</h1><p style="margin:10px 0 18px">សូមបើកទំព័រនេះនៅក្នុង Telegram។<br>Please open this page in Telegram.<br>请在 Telegram 中打开此页面。</p></section>`;
+      if (/^https:\/\/t\.me\//.test(CFG.BOT_URL || '')) { const a = document.createElement('a'); a.href = CFG.BOT_URL; a.textContent = 'Telegram'; a.className = 'btn'; a.style.cssText = 'display:block;text-decoration:none'; view.firstElementChild.append(a); }
       return;
     }
     if (IN_TG) { TG.ready(); TG.expand(); TG.BackButton.onClick(back); try { TG.setHeaderColor('#ffd84a'); } catch (e) {} const th = () => document.documentElement.dataset.theme = TG.colorScheme; th(); TG.onEvent('themeChanged', th); }

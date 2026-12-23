@@ -28,9 +28,9 @@ const boss = U(1, 'Boss'), mgr = U(2, 'Manager TK'), staff = U(3, 'Staff TK'), o
 const fb = o => Object.assign({ outlet: 'Toul Kork', category: 'Complaint', message: 'Long wait', lang: 'en' }, o);
 function withTeam() {
   const x = boot();
-  x.ok(boss, 'joinTeam');
+  x.ok(boss, 'joinTeam', { lang: 'en' });
   [[mgr, 'outlet_manager', 'Toul Kork', ''], [staff, 'staff', 'Toul Kork', ''], [other, 'staff', 'Siem Reap', ''], [buyer, 'dept_manager', '', 'Purchasing']]
-    .forEach(([u, role, outlet, department]) => { x.ok(u, 'joinTeam'); x.ok(boss, 'saveMember', { id: String(u.id), role, outlet, department, active: true }); });
+    .forEach(([u, role, outlet, department]) => { x.ok(u, 'joinTeam', { lang: 'en' }); x.ok(boss, 'saveMember', { id: String(u.id), role, outlet, department, active: true }); });
   x.sent.length = 0;
   return x;
 }
@@ -46,7 +46,7 @@ test('sign-in: forged, unsigned and old sessions are refused', () => {
 
 test('team access: only the first request becomes admin, others wait', () => {
   const x = boot();
-  assert.equal(x.ok(boss, 'joinTeam').role, 'admin');
+  assert.equal(x.ok(boss, 'joinTeam', { lang: 'en' }).role, 'admin');
   assert.equal(x.ok(staff, 'joinTeam').pending, true);
   assert.ok(x.sent.some(m => m.chat_id === '1' && /asks to join/.test(m.text)));
   assert.equal(x.ok(staff, 'bootstrap').cases, undefined);
@@ -138,4 +138,30 @@ test('tasks and morning reminders', () => {
   const to = id => x.sent.filter(m => m.chat_id === id).map(m => m.text).join();
   assert.match(to('2'), /overdue since/); assert.match(to('3'), /Call customer/); assert.match(to('1'), /Overdue: 1/); assert.equal(to('4'), '');
   assert.equal(x.ok(staff, 'toggleTask', { id: t.id, done: true }).tasks[0].done, true);
+});
+
+test('languages: Khmer by default, each person gets their own, switching follows', () => {
+  const x = withTeam(), last = id => x.sent.filter(m => m.chat_id === id).at(-1).text;
+  x.ok(cust, 'submit', fb({ lang: undefined })); assert.match(last('50'), /សូមអរគុណ/); assert.match(last('2'), /Responsible: Manager TK/);
+  x.ok(mgr, 'setLang', { lang: 'zh' }); x.ok(staff, 'setLang', { lang: 'nonsense' });
+  const { ref } = x.ok(cust, 'submit', fb({ lang: 'zh' }));
+  assert.match(last('50'), /谢谢您/); assert.match(last('2'), /投诉\n堆谷[\s\S]*负责人：Manager TK（客户服务部）/); assert.match(last('3'), /ការត្អូញត្អែរ\nទួលគោក/);
+  x.ok(cust, 'setLang', { lang: 'en' }); x.ok(mgr, 'setStatus', { ref, status: 'In Progress' }); assert.match(last('50'), /We are working/);
+  assert.equal(x.ok(boss, 'case', { ref }).case.category, 'Complaint'); // the Sheet keeps one name for reports
+  x.gas._.props.REPORT_CHAT_ID = '-100'; x.ok(cust2, 'submit', fb({ outlet: '' })); assert.match(last('-100'), /មិនជាក់លាក់សាខា/);
+});
+
+test('every word on screen and every message exists in all three languages', () => {
+  const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8'), w = {};
+  new Function('window', read('i18n.js'))(w);
+  const { CUST, TR } = w.FB_TEXT, app = read('app.js'), need = new Set();
+  const flat = o => Object.entries(o).flatMap(([k, v]) => (typeof v === 'object' ? flat(v).map(x => k + '.' + x) : v ? [k] : [])).sort();
+  assert.deepEqual(flat(CUST.km), flat(CUST.en)); assert.deepEqual(flat(CUST.zh), flat(CUST.en));
+  for (const m of app.matchAll(/\bT\.(\w+)/g)) assert.ok(m[1] in CUST.en, 'T.' + m[1]);
+  for (const m of app.matchAll(/\bt\(([^`]*?)(?:, \{|\)[},`;)\s])/g)) for (const q of m[1].matchAll(/'((?:[^'\\]|\\.)+)'/g)) need.add(q[1]);
+  for (const m of (CODE + app).matchAll(/new Error\('([^']+)'\)/g)) need.add(m[1]);
+  need.delete('Set the WEBAPP_URL script property first.'); // only shown in the Apps Script editor
+  const missing = [...need].filter(k => /^[A-Z{]/.test(k) && !TR[k]); assert.deepEqual(missing, []);
+  for (const [k, v] of Object.entries(TR)) { assert.equal(v.length, 2, k); const ph = s => (s.match(/\{\w+\}/g) || []).sort().join(); v.forEach(s => assert.ok(s && ph(s) === ph(k), k)); }
+  for (const m of [...app.matchAll(/const (?:ROLE|KIND) = \{([^}]+)\}/g)]) for (const q of m[1].matchAll(/: '([^']+)'/g)) assert.ok(TR[q[1]], q[1]);
 });

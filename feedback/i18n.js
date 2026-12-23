@@ -1,0 +1,81 @@
+/* All words in the app, in Khmer, English and Chinese. Khmer is the default.
+   CUST: customer screens. TR: team screens and server errors, keyed by the English text: [Khmer, Chinese]. */
+window.FB_TEXT = {
+  LANGS: { km: 'ខ្មែរ', en: 'English', zh: '中文' },
+  CUST: {
+    en: {
+      heroT: 'We are listening', heroP: 'Tell us what went well or what went wrong. We read every message and answer you here.',
+      tabNew: 'Share', tabMine: 'My feedback', category: 'What is it about?', outlet: 'Which outlet?', pick: 'Choose an outlet', noOutlet: 'Not about one outlet',
+      message: 'Your message', messagePh: 'Write anything you want to tell us', photos: 'Photos', photosH: 'Optional, up to 4', addPhoto: 'Add photo', rmPhoto: 'Remove photo',
+      receipt: 'Receipt number', phone: 'Phone number', optional: 'Optional', private: 'Keep my name private', privateH: 'Only Baby Outlet management will see your name.',
+      send: 'Send feedback', sending: 'Sending…', thanks: 'Thank you!', refIs: 'Your reference number', copy: 'Copy number', copied: 'Copied',
+      doneP: 'We will message you on Telegram when there is news. You can also follow it under My feedback.', follow: 'Follow my feedback', another: 'Send another',
+      none: 'You have not sent any feedback yet.', yours: 'Your message', progress: 'Progress', history: 'Updates', you: 'You',
+      write: 'Add a message', writePh: 'Write to our team', sendMsg: 'Send message', closedNote: 'This feedback is closed. To tell us something new, please send new feedback.',
+      askT: 'Is it solved?', askP: 'Please tell us how we did.', yes: 'Yes, it is solved', no: 'Not yet', rate: 'How happy are you with our answer?', rateNote: 'Anything else? (optional)', noNote: 'What is still not right?', confirm: 'Send answer', back: 'Back',
+      needCat: 'Please choose what it is about.', needOutlet: 'Please choose an outlet.', needMsg: 'Please write your message.', needStars: 'Please choose the stars.', badPhoto: 'This photo cannot be opened. Please choose another one.',
+      join: 'I work at Baby Outlet', waiting: 'Your request to join the team is waiting for approval.', joined: 'Request sent. The admin will approve you.', offline: 'No connection. Please try again.', photo: 'Photo',
+      st: { New: 'Received', 'Under Review': 'Under review', 'In Progress': 'In progress', Resolved: 'Resolved', Closed: 'Closed' }
+    },
+    km: {
+      heroT: 'យើងកំពុងស្ដាប់អ្នក', heroP: 'ប្រាប់យើងពីអ្វីដែលល្អ ឬអ្វីដែលមិនទាន់ល្អ។ យើងអានគ្រប់សារ ហើយឆ្លើយតបអ្នកនៅទីនេះ។',
+      tabNew: 'ផ្ញើមតិ', tabMine: 'មតិរបស់ខ្ញុំ', category: 'តើអំពីអ្វី?', outlet: 'សាខាណា?', pick: 'ជ្រើសរើសសាខា', noOutlet: 'មិនទាក់ទងនឹងសាខាណាមួយទេ',
+      message: 'សាររបស់អ្នក', messagePh: 'សរសេរអ្វីដែលអ្នកចង់ប្រាប់យើង', photos: 'រូបភាព', photosH: 'មិនចាំបាច់ក៏បាន រហូតដល់ ៤ រូប', addPhoto: 'បន្ថែមរូបភាព', rmPhoto: 'លុបរូបភាព',
+      receipt: 'លេខវិក្កយបត្រ', phone: 'លេខទូរស័ព្ទ', optional: 'មិនចាំបាច់ក៏បាន', private: 'រក្សាឈ្មោះខ្ញុំជាការសម្ងាត់', privateH: 'មានតែថ្នាក់គ្រប់គ្រង Baby Outlet ប៉ុណ្ណោះដែលឃើញឈ្មោះអ្នក។',
+      send: 'ផ្ញើមតិ', sending: 'កំពុងផ្ញើ…', thanks: 'សូមអរគុណ!', refIs: 'លេខយោងរបស់អ្នក', copy: 'ចម្លងលេខ', copied: 'បានចម្លង',
+      doneP: 'យើងនឹងផ្ញើសារទៅអ្នកតាម Telegram ពេលមានព័ត៌មានថ្មី។ អ្នកក៏អាចតាមដាននៅក្នុង «មតិរបស់ខ្ញុំ»។', follow: 'តាមដានមតិរបស់ខ្ញុំ', another: 'ផ្ញើមតិមួយទៀត',
+      none: 'អ្នកមិនទាន់បានផ្ញើមតិនៅឡើយទេ។', yours: 'សាររបស់អ្នក', progress: 'ដំណើរការ', history: 'ព័ត៌មានថ្មីៗ', you: 'អ្នក',
+      write: 'បន្ថែមសារ', writePh: 'សរសេរទៅក្រុមការងារយើង', sendMsg: 'ផ្ញើសារ', closedNote: 'មតិនេះត្រូវបានបិទ។ បើមានរឿងថ្មី សូមផ្ញើមតិថ្មី។',
+      askT: 'តើបានដោះស្រាយហើយឬនៅ?', askP: 'សូមប្រាប់យើងពីលទ្ធផល។', yes: 'បាទ/ចាស បានដោះស្រាយ', no: 'មិនទាន់ទេ', rate: 'តើអ្នកពេញចិត្តនឹងចម្លើយរបស់យើងកម្រិតណា?', rateNote: 'មានអ្វីបន្ថែមទេ? (មិនចាំបាច់ក៏បាន)', noNote: 'តើអ្វីដែលនៅមិនទាន់ត្រឹមត្រូវ?', confirm: 'ផ្ញើចម្លើយ', back: 'ថយក្រោយ',
+      needCat: 'សូមជ្រើសរើសប្រភេទមតិ។', needOutlet: 'សូមជ្រើសរើសសាខា។', needMsg: 'សូមសរសេរសាររបស់អ្នក។', needStars: 'សូមជ្រើសរើសផ្កាយ។', badPhoto: 'មិនអាចបើករូបភាពនេះបានទេ។ សូមជ្រើសរើសរូបផ្សេង។',
+      join: 'ខ្ញុំធ្វើការនៅ Baby Outlet', waiting: 'សំណើចូលក្រុមរបស់អ្នកកំពុងរង់ចាំការអនុម័ត។', joined: 'បានផ្ញើសំណើ។ អ្នកគ្រប់គ្រងប្រព័ន្ធនឹងអនុម័តអ្នក។', offline: 'គ្មានការតភ្ជាប់។ សូមព្យាយាមម្ដងទៀត។', photo: 'រូបភាព',
+      st: { New: 'បានទទួល', 'Under Review': 'កំពុងពិនិត្យ', 'In Progress': 'កំពុងដោះស្រាយ', Resolved: 'បានដោះស្រាយ', Closed: 'បានបិទ' }
+    },
+    zh: {
+      heroT: '我们在倾听', heroP: '无论满意还是不满意，都请告诉我们。每条留言我们都会看，并在这里回复您。',
+      tabNew: '提交反馈', tabMine: '我的反馈', category: '关于什么？', outlet: '哪家门店？', pick: '请选择门店', noOutlet: '与具体门店无关',
+      message: '您的留言', messagePh: '写下您想告诉我们的任何事', photos: '照片', photosH: '选填，最多 4 张', addPhoto: '添加照片', rmPhoto: '删除照片',
+      receipt: '收据号码', phone: '电话号码', optional: '选填', private: '不公开我的姓名', privateH: '只有 Baby Outlet 管理层能看到您的姓名。',
+      send: '提交反馈', sending: '正在提交…', thanks: '谢谢您！', refIs: '您的查询编号', copy: '复制编号', copied: '已复制',
+      doneP: '有新进展时，我们会通过 Telegram 通知您。您也可以在“我的反馈”中查看。', follow: '查看我的反馈', another: '再提交一条',
+      none: '您还没有提交过反馈。', yours: '您的留言', progress: '处理进度', history: '最新动态', you: '您',
+      write: '补充留言', writePh: '写给我们的团队', sendMsg: '发送留言', closedNote: '此反馈已关闭。如有新的情况，请提交新的反馈。',
+      askT: '问题解决了吗？', askP: '请告诉我们处理得如何。', yes: '是，已解决', no: '还没有', rate: '您对我们的答复满意吗？', rateNote: '还有其他想说的吗？（选填）', noNote: '还有什么问题没有解决？', confirm: '发送', back: '返回',
+      needCat: '请选择反馈类型。', needOutlet: '请选择门店。', needMsg: '请填写留言。', needStars: '请选择星级。', badPhoto: '无法打开这张照片，请选择另一张。',
+      join: '我是 Baby Outlet 员工', waiting: '您的加入申请正在等待批准。', joined: '申请已发送，管理员会进行审批。', offline: '网络连接失败，请重试。', photo: '照片',
+      st: { New: '已收到', 'Under Review': '审核中', 'In Progress': '处理中', Resolved: '已解决', Closed: '已关闭' }
+    }
+  },
+  TR: {
+    'Customer feedback': ['មតិអតិថិជន', '客户反馈'], 'Customer view': ['មុខងារអតិថិជន', '客户界面'], 'Team view': ['មុខងារក្រុមការងារ', '团队界面'], 'Language': ['ភាសា', '语言'],
+    'Cases': ['ករណី', '反馈单'], 'My work': ['ការងារខ្ញុំ', '我的工作'], 'Monitor': ['តាមដាន', '监控'], 'Team': ['ក្រុម', '团队'],
+    'New': ['ថ្មី', '新反馈'], 'Under Review': ['កំពុងពិនិត្យ', '审核中'], 'In Progress': ['កំពុងដោះស្រាយ', '处理中'], 'Resolved': ['បានដោះស្រាយ', '已解决'], 'Closed': ['បានបិទ', '已关闭'],
+    'High': ['ខ្ពស់', '高'], 'Normal': ['ធម្មតា', '普通'], 'Low': ['ទាប', '低'],
+    'Outlet staff': ['បុគ្គលិកសាខា', '门店员工'], 'Outlet manager': ['ប្រធានសាខា', '门店经理'], 'Department manager': ['ប្រធានផ្នែក', '部门经理'], 'Management': ['ថ្នាក់គ្រប់គ្រង', '管理层'], 'Top management': ['ថ្នាក់ដឹកនាំកំពូល', '高级管理层'], 'Admin': ['អ្នកគ្រប់គ្រងប្រព័ន្ធ', '管理员'],
+    'Status': ['ស្ថានភាព', '状态'], 'Message to customer': ['សារទៅអតិថិជន', '给客户的留言'], 'Customer': ['អតិថិជន', '客户'], 'Internal comment': ['មតិផ្ទៃក្នុង', '内部备注'], 'Action taken': ['សកម្មភាពបានធ្វើ', '已采取措施'], 'Responsibility': ['ការទទួលខុសត្រូវ', '负责安排'], 'Task': ['កិច្ចការ', '任务'],
+    'Pending': ['មិនទាន់ដោះស្រាយ', '待处理'], 'Overdue': ['ហួសកំណត់', '已逾期'], 'Nobody responsible': ['គ្មានអ្នកទទួលខុសត្រូវ', '无人负责'], 'Waiting for customer': ['រង់ចាំអតិថិជន', '等待客户确认'], 'All': ['ទាំងអស់', '全部'],
+    'Search': ['ស្វែងរក', '搜索'], 'Outlet': ['សាខា', '门店'], 'All outlets': ['គ្រប់សាខា', '所有门店'], 'No specific outlet': ['មិនជាក់លាក់សាខា', '未指定门店'], 'No cases here.': ['មិនមានករណីនៅទីនេះទេ។', '这里没有反馈单。'], 'Show more ({n})': ['បង្ហាញបន្ថែម ({n})', '显示更多（{n}）'],
+    'Overdue since {d}': ['ហួសកំណត់តាំងពី {d}', '{d} 起逾期'], 'Due {d}': ['កំណត់ត្រឹម {d}', '{d} 到期'], '{n}/5 stars': ['{n}/5 ផ្កាយ', '{n}/5 星'], 'Nobody yet': ['មិនទាន់មាន', '暂无'], 'Former team member': ['អតីតសមាជិកក្រុម', '前团队成员'], 'none': ['គ្មាន', '无'], 'nobody': ['គ្មាន', '无'],
+    'Asked to stay private': ['សុំរក្សាឈ្មោះជាការសម្ងាត់', '要求不公开姓名'], 'Phone': ['ទូរស័ព្ទ', '电话'], 'Visible to managers of this case': ['មានតែប្រធានដែលទទួលខុសត្រូវករណីនេះអាចឃើញ', '仅负责此单的经理可见'], 'Receipt': ['វិក្កយបត្រ', '收据'], 'Sent': ['បានផ្ញើ', '提交时间'], 'Rating': ['ការវាយតម្លៃ', '评分'], 'Reopened': ['បើកឡើងវិញ', '重新打开'], '{n} times': ['{n} ដង', '{n} 次'],
+    'Message to the customer': ['សារទៅអតិថិជន', '给客户的留言'], 'Required. Say what was done.': ['ចាំបាច់។ សូមប្រាប់ពីអ្វីដែលបានធ្វើ។', '必填，请说明处理结果。'], 'Optional. They are told about the new status either way.': ['មិនចាំបាច់ក៏បាន។ អតិថិជននឹងទទួលដំណឹងពីស្ថានភាពថ្មីជានិច្ច។', '选填。无论是否填写，客户都会收到状态更新。'], 'Change to {s}': ['ប្តូរទៅ «{s}»', '改为“{s}”'],
+    'Waiting for the customer to confirm. If they say it is not solved, the case reopens by itself.': ['កំពុងរង់ចាំអតិថិជនបញ្ជាក់។ បើគេថាមិនទាន់ដោះស្រាយ ករណីនឹងបើកឡើងវិញដោយស្វ័យប្រវត្តិ។', '等待客户确认。如果客户表示未解决，反馈单会自动重新打开。'],
+    'Responsible person': ['អ្នកទទួលខុសត្រូវ', '负责人'], 'Department': ['ផ្នែក', '部门'], 'Target date': ['ថ្ងៃកំណត់', '目标日期'], 'Topic': ['ប្រធានបទ', '主题'], 'Not set': ['មិនទាន់កំណត់', '未设置'], 'Priority': ['អាទិភាព', '优先级'], 'Save': ['រក្សាទុក', '保存'], 'Saved': ['បានរក្សាទុក', '已保存'], 'Responsible': ['អ្នកទទួលខុសត្រូវ', '负责人'],
+    'Tasks': ['កិច្ចការ', '任务'], 'No tasks yet.': ['មិនទាន់មានកិច្ចការ។', '暂无任务。'], 'New task': ['កិច្ចការថ្មី', '新任务'], 'For': ['សម្រាប់', '交给'], 'Due': ['កំណត់ត្រឹម', '到期日'], 'Add task': ['បន្ថែមកិច្ចការ', '添加任务'], 'Task added': ['បានបន្ថែមកិច្ចការ', '任务已添加'], 'Done': ['រួចរាល់', '完成'], 'Late': ['យឺត', '逾期'], 'Open {r}': ['បើក {r}', '打开 {r}'],
+    'Task for {n}': ['កិច្ចការសម្រាប់ {n}', '交给 {n} 的任务'], 'Task done': ['កិច្ចការរួចរាល់', '任务已完成'], 'Task reopened': ['កិច្ចការបើកឡើងវិញ', '任务重新打开'],
+    'Add an update': ['បន្ថែមព័ត៌មាន', '添加更新'], 'Update': ['ព័ត៌មាន', '更新'], 'The customer gets this on Telegram.': ['អតិថិជននឹងទទួលសារនេះតាម Telegram។', '客户会在 Telegram 上收到。'], 'Only the team sees this.': ['មានតែក្រុមការងារទេដែលឃើញ។', '仅团队可见。'], 'Send to customer': ['ផ្ញើទៅអតិថិជន', '发送给客户'], 'Save update': ['រក្សាទុកព័ត៌មាន', '保存更新'], 'Sent to the customer': ['បានផ្ញើទៅអតិថិជន', '已发送给客户'], 'Status changed. The customer has been told.': ['បានប្តូរស្ថានភាព។ អតិថិជនបានទទួលដំណឹងហើយ។', '状态已更改，并已通知客户。'], 'History': ['ប្រវត្តិ', '历史记录'],
+    'My tasks ({n})': ['កិច្ចការរបស់ខ្ញុំ ({n})', '我的任务（{n}）'], 'No open tasks.': ['មិនមានកិច្ចការនៅសល់។', '没有未完成的任务。'], 'Cases I am responsible for ({n})': ['ករណីដែលខ្ញុំទទួលខុសត្រូវ ({n})', '我负责的反馈单（{n}）'], 'None right now.': ['ឥឡូវនេះមិនមានទេ។', '目前没有。'], 'Others in {o} ({n})': ['ករណីផ្សេងទៀតនៅ {o} ({n})', '{o} 的其他反馈单（{n}）'],
+    'Period': ['រយៈពេល', '时间段'], 'Last 7 days': ['៧ ថ្ងៃចុងក្រោយ', '最近 7 天'], 'Last 30 days': ['៣០ ថ្ងៃចុងក្រោយ', '最近 30 天'], 'Last 90 days': ['៩០ ថ្ងៃចុងក្រោយ', '最近 90 天'], 'Last 12 months': ['១២ ខែចុងក្រោយ', '最近 12 个月'],
+    'Right now': ['ឥឡូវនេះ', '当前'], 'In this period': ['ក្នុងរយៈពេលនេះ', '本时间段'], 'Received': ['បានទទួល', '收到'], 'Days to resolve, average': ['ចំនួនថ្ងៃដោះស្រាយជាមធ្យម', '平均解决天数'], 'Customer rating of 5, from {n}': ['ពិន្ទុអតិថិជនលើ 5 ពី {n} នាក់', '客户评分（满分 5），共 {n} 条'],
+    'Recurring problems': ['បញ្ហាកើតឡើងញឹកញាប់', '反复出现的问题'], 'Set a topic on cases to see which problems repeat.': ['សូមកំណត់ប្រធានបទលើករណី ដើម្បីដឹងបញ្ហាណាកើតឡើងញឹកញាប់។', '为反馈单设置主题后，可看到哪些问题反复出现。'], 'Cases with no topic yet: {n}': ['ករណីមិនទាន់មានប្រធានបទ៖ {n}', '尚无主题的反馈单：{n}'],
+    'Pending by outlet': ['មិនទាន់ដោះស្រាយតាមសាខា', '各门店待处理'], 'Pending by responsible person': ['មិនទាន់ដោះស្រាយតាមអ្នកទទួលខុសត្រូវ', '各负责人待处理'], 'Received by category': ['បានទទួលតាមប្រភេទ', '按类型统计'], 'Received per week': ['បានទទួលប្រចាំសប្ដាហ៍', '每周收到数量'], 'On time': ['ទាន់ពេល', '未逾期'], '{n} pending': ['{n} មិនទាន់ដោះស្រាយ', '{n} 待处理'], '{n} pending, {m} overdue': ['{n} មិនទាន់ដោះស្រាយ, {m} ហួសកំណត់', '{n} 待处理，{m} 逾期'], 'Nothing pending.': ['គ្មានករណីនៅសល់។', '没有待处理的反馈单。'], 'Nobody has pending cases.': ['គ្មាននរណាមានករណីនៅសល់។', '没有人有待处理的反馈单。'], 'Nothing received in this period.': ['មិនបានទទួលអ្វីក្នុងរយៈពេលនេះ។', '本时间段没有收到反馈。'],
+    'Colleagues open the bot, tap Feedback, then "{j}" at the bottom. They appear here for you to approve.': ['សហការីបើក bot ចុច Feedback រួចចុច «{j}» នៅខាងក្រោម។ ពួកគេនឹងបង្ហាញនៅទីនេះដើម្បីឱ្យអ្នកអនុម័ត។', '同事打开机器人，点击 Feedback，再点击底部的“{j}”。之后会显示在这里等您批准。'],
+    'Switched off': ['បានបិទសិទ្ធិ', '已停用'], 'New request': ['សំណើថ្មី', '新申请'], 'Role': ['តួនាទី', '角色'], 'Choose a role': ['ជ្រើសរើសតួនាទី', '选择角色'], 'Staff and outlet managers': ['បុគ្គលិក និងប្រធានសាខា', '员工和门店经理'], 'Department managers': ['ប្រធានផ្នែក', '部门经理'], 'None': ['គ្មាន', '无'], 'Has access': ['មានសិទ្ធិប្រើ', '有权限'], 'You are now the admin.': ['ឥឡូវនេះអ្នកជាអ្នកគ្រប់គ្រងប្រព័ន្ធ។', '您现在是管理员。'], 'View sample as': ['មើលគំរូជា', '示例视角'],
+
+    'A photo is too large.': ['រូបភាពធំពេក។', '照片太大。'], 'BOT_TOKEN is not set on the server.': ['មិនទាន់បានកំណត់ BOT_TOKEN នៅលើម៉ាស៊ីនមេ។', '服务器尚未设置 BOT_TOKEN。'], 'Choose a category.': ['សូមជ្រើសរើសប្រភេទ។', '请选择类型。'], 'Choose a department from the list.': ['សូមជ្រើសរើសផ្នែកពីបញ្ជី។', '请从列表中选择部门。'], 'Choose a priority.': ['សូមជ្រើសរើសអាទិភាព។', '请选择优先级。'], 'Choose a status.': ['សូមជ្រើសរើសស្ថានភាព។', '请选择状态。'], 'Choose a topic from the list.': ['សូមជ្រើសរើសប្រធានបទពីបញ្ជី។', '请从列表中选择主题。'], 'Choose an active team member.': ['សូមជ្រើសរើសសមាជិកក្រុមដែលមានសិទ្ធិប្រើ។', '请选择有权限的团队成员。'], 'Choose an outlet.': ['សូមជ្រើសរើសសាខា។', '请选择门店。'], 'Choose the department for this person.': ['សូមជ្រើសរើសផ្នែកសម្រាប់បុគ្គលនេះ។', '请为此人选择部门。'], 'Choose the outlet for this person.': ['សូមជ្រើសរើសសាខាសម្រាប់បុគ្គលនេះ។', '请为此人选择门店。'], 'Choose who does the task.': ['សូមជ្រើសរើសអ្នកធ្វើកិច្ចការ។', '请选择任务执行人。'],
+    'Could not verify Telegram sign-in.': ['មិនអាចផ្ទៀងផ្ទាត់គណនី Telegram បានទេ។', '无法验证 Telegram 登录。'], 'Describe the task.': ['សូមសរសេរអំពីកិច្ចការ។', '请描述任务。'], 'Every case needs a target date.': ['គ្រប់ករណីត្រូវមានថ្ងៃកំណត់។', '每张反馈单都需要目标日期。'], 'Feedback not found.': ['រកមិនឃើញមតិនេះទេ។', '找不到该反馈。'], 'Only a manager can change who is responsible or the target date.': ['មានតែប្រធានទេដែលអាចប្តូរអ្នកទទួលខុសត្រូវ ឬថ្ងៃកំណត់។', '只有经理可以更改负责人或目标日期。'], 'Only a manager can close or reopen a case without the customer.': ['មានតែប្រធានទេដែលអាចបិទ ឬបើកករណីឡើងវិញដោយមិនចាំអតិថិជន។', '只有经理可以在客户未确认时关闭或重新打开反馈单。'],
+    'Only the Baby Outlet team can do this.': ['មានតែក្រុមការងារ Baby Outlet ទេដែលអាចធ្វើបាន។', '只有 Baby Outlet 团队可以执行此操作。'], 'Only the admin can manage the team.': ['មានតែអ្នកគ្រប់គ្រងប្រព័ន្ធទេដែលអាចគ្រប់គ្រងក្រុម។', '只有管理员可以管理团队。'], 'Only the responsible outlet, department or person can do this. You can still add an internal comment.': ['មានតែសាខា ផ្នែក ឬបុគ្គលដែលទទួលខុសត្រូវទេដែលអាចធ្វើបាន។ អ្នកនៅតែអាចបន្ថែមមតិផ្ទៃក្នុង។', '只有负责的门店、部门或个人可以执行此操作。您仍可添加内部备注。'],
+    'Open the app from the Telegram bot.': ['សូមបើកកម្មវិធីពី Telegram bot។', '请从 Telegram 机器人打开应用。'], 'Person not found.': ['រកមិនឃើញបុគ្គលនេះទេ។', '找不到此人。'], 'Photo not found.': ['រកមិនឃើញរូបភាពទេ។', '找不到照片。'], 'Photos must be images.': ['ឯកសារភ្ជាប់ត្រូវតែជារូបភាព។', '附件必须是图片。'], 'Please choose a rating.': ['សូមជ្រើសរើសផ្កាយ។', '请选择评分。'], 'Please tell us what is still not right.': ['សូមប្រាប់យើងពីអ្វីដែលនៅមិនទាន់ត្រឹមត្រូវ។', '请告诉我们还有什么问题。'], 'Please write your feedback.': ['សូមសរសេរមតិរបស់អ្នក។', '请填写您的反馈。'], 'Session expired: close and reopen the app.': ['ផុតកំណត់ពេលប្រើ។ សូមបិទ ហើយបើកកម្មវិធីម្ដងទៀត។', '会话已过期，请关闭后重新打开应用。'],
+    'Task not found.': ['រកមិនឃើញកិច្ចការនេះទេ។', '找不到该任务。'], 'The case already has this status.': ['ករណីនេះមានស្ថានភាពនេះរួចហើយ។', '反馈单已是此状态。'], 'This feedback is closed. Please send a new one.': ['មតិនេះត្រូវបានបិទ។ សូមផ្ញើមតិថ្មី។', '此反馈已关闭，请提交新的反馈。'], 'This feedback is not waiting for your answer.': ['មតិនេះមិនកំពុងរង់ចាំចម្លើយរបស់អ្នកទេ។', '此反馈目前无需您确认。'], 'This task belongs to someone else.': ['កិច្ចការនេះជារបស់អ្នកផ្សេង។', '此任务属于其他人。'], 'Unknown action': ['សកម្មភាពមិនស្គាល់', '未知操作'], 'Unknown update type.': ['ប្រភេទព័ត៌មានមិនស្គាល់។', '未知更新类型。'],
+    'Write a message first.': ['សូមសរសេរសារជាមុនសិន។', '请先填写留言。'], 'Write a message telling the customer what was done.': ['សូមសរសេរប្រាប់អតិថិជនពីអ្វីដែលបានធ្វើ។', '请填写留言，告诉客户处理结果。'], 'Write something first.': ['សូមសរសេរអ្វីមួយជាមុនសិន។', '请先填写内容。'], 'You cannot remove your own admin role.': ['អ្នកមិនអាចដកសិទ្ធិគ្រប់គ្រងរបស់ខ្លួនឯងបានទេ។', '您不能取消自己的管理员角色。'], 'You have reached the limit of 10 submissions a day. Please try again tomorrow.': ['អ្នកបានផ្ញើគ្រប់ ១០ ដងក្នុងមួយថ្ងៃហើយ។ សូមព្យាយាមម្ដងទៀតនៅថ្ងៃស្អែក។', '您今天已提交 10 次，达到上限，请明天再试。'], 'Request failed': ['មិនបានសម្រេច។ សូមព្យាយាមម្ដងទៀត។', '请求失败，请重试。'], 'Could not load the demo.': ['មិនអាចបើកគំរូបានទេ។', '无法加载示例。']
+  }
+};

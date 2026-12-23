@@ -53,10 +53,12 @@
       [2, 'Online', 'Service Issue', 'The website shows an item in stock but it was cancelled after I paid.', '', 'new'],
       [1, 'Siem Reap', 'Compliment', 'បុគ្គលិករួសរាយណាស់ ពួកគេចាំឈ្មោះកូនស្រីខ្ញុំ។', '', 'new']
     ];
+    const share = (who, phone_number) => call(who, 'hello', { lang: 'km', contact: JSON.stringify({ contact: JSON.stringify({ user_id: who.id, phone_number }) }) });
     const step = (ref, status, text) => call('top_management', 'setStatus', { ref, status, text });
     S.forEach(([d, outlet, category, message, topic, how, days, stars], i) => {
       const cust = { id: String(500 + i), name: 'Customer ' + (i + 1), username: '' };
-      at(d); const ref = call(cust, 'submit', { outlet, category, message, private: i % 7 === 5, phone: i % 3 ? '' : '012 555 0' + (100 + i), lang: 'km' }).ref;
+      at(d); if (i % 3 === 0) share(cust, '8551255501' + (10 + i));
+      const ref = call(cust, 'submit', { outlet, category, message, private: i % 7 === 5, lang: 'km' }).ref;
       if (how === 'new') return;
       at(d, 5); call('top_management', 'assign', Object.assign({ ref, topic }, call('top_management', 'case', { ref }).case.owner_id ? {} : { owner_id: P.top_management.id }));
       step(ref, 'Under Review', '');
@@ -68,7 +70,8 @@
     });
 
     // The demo customer's own feedback, with a full history.
-    at(5); let ref = call('customer', 'submit', { outlet: 'Toul Kork', category: 'Service Issue', message: 'ខ្ញុំសុំជំនួយរកគ្រឿងរទេះរុញកូន ហើយរង់ចាំយូរណាស់។ បុគ្គលិករវល់នៅបេឡាករ។', phone: '012 555 0199', receipt: 'TK-20551', lang: 'km' }).ref;
+    share(P.customer, '85512555199');
+    at(5); let ref = call('customer', 'submit', { outlet: 'Toul Kork', category: 'Service Issue', message: 'ខ្ញុំសុំជំនួយរកគ្រឿងរទេះរុញកូន ហើយរង់ចាំយូរណាស់។ បុគ្គលិករវល់នៅបេឡាករ។', lang: 'km' }).ref;
     at(4.8); call('outlet_manager', 'assign', { ref, topic: 'Long wait at cashier' });
     call('outlet_manager', 'setStatus', { ref, status: 'Under Review', text: 'អរគុណដែលបានប្រាប់យើង។ ខ្ញុំកំពុងពិនិត្យមើលអ្វីដែលបានកើតឡើងនៅថ្ងៃនោះ។' });
     at(4); call('outlet_manager', 'addTask', { ref, text: 'ទូរស័ព្ទទៅអតិថិជនអំពីគ្រឿងរទេះរុញ', assignee_id: P.staff.id, due: '' });

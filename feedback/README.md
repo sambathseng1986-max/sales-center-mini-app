@@ -36,11 +36,18 @@ the category's department. If there is neither, the case shows under **Nobody re
 | Internal comment | | Any case | Any case | Any case |
 | Status, message to customer, action taken, tasks, topic | | Own outlet, or assigned to them | Own outlet or department, or assigned to them | Any case |
 | Change responsible person, department, target date; close or reopen | | | Same as above | Any case |
-| Customer phone number | | | Same as above | Any case |
+| Customer phone number, @username and Telegram ID | | | Same as above, unless the customer asked to stay private | Any case |
 | Name of a customer who asked to stay private | | | | Yes |
 | Approve team members | | | | Admin only |
 
 Customers never see staff names, internal comments, recorded actions, tasks or target dates.
+
+## Customer details
+
+Customers type nothing about themselves. When they open the app, the **Customers** tab of the Google Sheet gets
+their Telegram ID, name and @username (if they have one). Telegram never gives a phone number without
+permission, so it shows its own "share your phone number" window and the customer taps once. If they say
+no, the app still works and asks once more after they send feedback. The number is checked with Telegram's signature.
 
 ## Set up (about 30 minutes, free)
 

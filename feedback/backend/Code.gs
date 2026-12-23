@@ -12,8 +12,9 @@
 
 const TZ = 'Asia/Phnom_Penh';
 const SHEETS = {
-  Cases: ['ref', 'at', 'outlet', 'category', 'message', 'photos', 'receipt', 'name', 'private', 'phone', 'customer_id', 'username', 'lang',
+  Cases: ['ref', 'at', 'outlet', 'category', 'message', 'photos', 'name', 'private', 'phone', 'customer_id', 'username', 'lang',
     'status', 'priority', 'department', 'owner_id', 'due', 'topic', 'updated_at', 'resolved_at', 'closed_at', 'rating', 'reopened'],
+  Customers: ['telegram_id', 'name', 'username', 'phone', 'lang', 'first_seen', 'last_seen'],
   Events: ['id', 'ref', 'at', 'kind', 'status', 'text', 'by', 'by_id'],
   Tasks: ['id', 'ref', 'at', 'text', 'assignee_id', 'due', 'done_at', 'by'],
   Team: ['telegram_id', 'name', 'role', 'outlet', 'department', 'active', 'added_at', 'lang'],
@@ -108,7 +109,7 @@ function photoFolder() {
 function doGet() { return out({ ok: true, app: 'Baby Outlet Feedback API' }); }
 
 const READS = { bootstrap, photo, myCase, case: teamCaseDetail };
-const WRITES = { submit, reply, confirm, joinTeam, setStatus, addEvent, assign, addTask, toggleTask, saveMember, setLang };
+const WRITES = { submit, reply, confirm, joinTeam, setStatus, addEvent, assign, addTask, toggleTask, saveMember, setLang, hello };
 let outbox = [];
 
 function doPost(e) {
@@ -134,11 +135,11 @@ function doPost(e) {
 const out = o => ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 
 /* ---------------- who is calling ---------------- */
-function auth(initData) {
-  if (!initData) throw new Error('Open the app from the Telegram bot.');
+/** Checks that Telegram itself signed this text and that it is recent. Returns its fields. */
+function signed(text) {
   const token = prop('BOT_TOKEN');
   if (!token) throw new Error('BOT_TOKEN is not set on the server.');
-  const pairs = String(initData).split('&').map(p => { const i = p.indexOf('='); return [p.slice(0, i), decodeURIComponent(p.slice(i + 1).replace(/\+/g, ' '))]; });
+  const pairs = String(text).split('&').map(p => { const i = p.indexOf('='); return [p.slice(0, i), decodeURIComponent(p.slice(i + 1).replace(/\+/g, ' '))]; });
   const data = {}; pairs.forEach(([k, v]) => data[k] = v);
   const check = pairs.filter(([k]) => k !== 'hash').map(([k, v]) => k + '=' + v).sort().join('\n');
   const bytes = s => Utilities.newBlob(s).getBytes();
@@ -146,6 +147,11 @@ function auth(initData) {
   const hex = Utilities.computeHmacSha256Signature(bytes(check), secret).map(b => ('0' + (b & 255).toString(16)).slice(-2)).join('');
   if (hex !== data.hash) throw new Error('Could not verify Telegram sign-in.');
   if (Date.now() / 1000 - Number(data.auth_date) > 2 * 86400) throw new Error('Session expired: close and reopen the app.');
+  return data;
+}
+function auth(initData) {
+  if (!initData) throw new Error('Open the app from the Telegram bot.');
+  const data = signed(initData);
   const u = JSON.parse(data.user || '{}');
   if (!u.id) throw new Error('Could not verify Telegram sign-in.');
   return { id: String(u.id), name: clip([u.first_name, u.last_name].filter(Boolean).join(' ') || u.username || 'Customer', 80), username: clip(u.username, 60) };
@@ -193,7 +199,7 @@ function team() {
 }
 function cases() {
   return rowsOf('Cases').map(c => {
-    ['ref', 'outlet', 'category', 'message', 'photos', 'receipt', 'name', 'phone', 'customer_id', 'username', 'department', 'owner_id', 'topic'].forEach(k => c[k] = String(c[k] == null ? '' : c[k]));
+    ['ref', 'outlet', 'category', 'message', 'photos', 'name', 'phone', 'customer_id', 'username', 'department', 'owner_id', 'topic'].forEach(k => c[k] = String(c[k] == null ? '' : c[k]));
     c.due = /^\d{4}-\d{2}-\d{2}$/.test(c.due) ? c.due : c.due ? Utilities.formatDate(new Date(c.due), TZ, 'yyyy-MM-dd') : '';
     c.private = isOn(c.private); c.rating = Number(c.rating) || 0; c.reopened = Number(c.reopened) || 0;
     return c;
@@ -218,16 +224,16 @@ function log(me, action, detail) { append('Log', { at: stamp(), telegram_id: me.
 const PUBLIC_KINDS = ['status', 'public', 'customer'];
 /** Customer copy: no staff names, internal comments, tasks, owner or target date. */
 function forCustomer(c, events) {
-  const o = { ref: c.ref, at: c.at, outlet: c.outlet, category: c.category, message: c.message, receipt: c.receipt, photos: photoIds(c).length, status: c.status, updated_at: c.updated_at, rating: c.rating };
+  const o = { ref: c.ref, at: c.at, outlet: c.outlet, category: c.category, message: c.message, photos: photoIds(c).length, status: c.status, updated_at: c.updated_at, rating: c.rating };
   if (events) o.events = events.filter(e => e.ref === c.ref && PUBLIC_KINDS.includes(e.kind)).map(e => ({ at: e.at, kind: e.kind, status: e.status, text: String(e.text) }));
   return o;
 }
-/** Team copy: a private name is shown to management only, a phone number to people who manage the case. */
+/** Team copy: a private name is shown to management only, contact details to people who manage the case. */
 function forTeam(me, c) {
   return {
-    ref: c.ref, at: c.at, outlet: c.outlet, category: c.category, message: c.message, receipt: c.receipt, photos: photoIds(c).length,
+    ref: c.ref, at: c.at, outlet: c.outlet, category: c.category, message: c.message, photos: photoIds(c).length,
     name: c.private && !isTop(me) ? '' : c.name, private: c.private,
-    phone: canManage(me, c) && (!c.private || isTop(me)) ? c.phone : '', hasPhone: !!c.phone,
+    contact: canManage(me, c) && (!c.private || isTop(me)) ? { phone: c.phone, username: c.username, id: c.customer_id } : null,
     status: c.status, priority: c.priority, department: c.department, owner_id: c.owner_id, due: c.due, topic: c.topic,
     updated_at: c.updated_at, resolved_at: c.resolved_at, closed_at: c.closed_at, rating: c.rating, reopened: c.reopened,
     canWork: canWork(me, c), canManage: canManage(me, c)
@@ -236,9 +242,10 @@ function forTeam(me, c) {
 const photoIds = c => String(c.photos || '').split(',').filter(Boolean);
 
 function bootstrap(me) {
-  const all = cases();
+  const all = cases(), known = isTeam(me) ? null : customer(me.id);
   const res = {
-    me: { id: me.id, name: me.name, role: me.role, outlet: me.outlet, department: me.department, pending: me.pending },
+    me: { id: me.id, name: me.name, role: me.role, outlet: me.outlet, department: me.department, pending: me.pending,
+      greet: !isTeam(me) && (!known || known.name !== me.name || known.username !== me.username || known.last_seen.slice(0, 10) !== stamp().slice(0, 10)), askPhone: !isTeam(me) && !(known && known.phone) },
     today: dayPlus(0), outlets: outlets(), categories: categories(),
     mine: all.filter(c => c.customer_id === me.id).reverse().map(c => forCustomer(c))
   };
@@ -280,6 +287,26 @@ function photo(me, r) {
 }
 
 /* ---------------- customer actions ---------------- */
+function customer(id) {
+  const c = rowsOf('Customers').find(x => String(x.telegram_id) === id);
+  if (c) ['telegram_id', 'name', 'username', 'phone', 'last_seen'].forEach(k => c[k] = String(c[k] || ''));
+  return c;
+}
+/** Runs when a customer opens the app: saves their Telegram ID, name and username, and the phone number once they share it. */
+function hello(me, r) {
+  if (isTeam(me)) return {};
+  const old = customer(me.id), c = old || { telegram_id: me.id, phone: '', first_seen: stamp() };
+  if (r.contact) {
+    const p = JSON.parse(signed(r.contact).contact || '{}');
+    if (String(p.user_id) !== me.id) throw new Error('Could not verify Telegram sign-in.');
+    c.phone = '+' + String(p.phone_number).replace(/\D/g, '').slice(0, 20);
+    cases().filter(x => x.customer_id === me.id && x.phone !== c.phone && x.status !== 'Closed').forEach(x => { x.phone = c.phone; saveRow('Cases', x); });
+  }
+  c.name = me.name; c.username = me.username; c.last_seen = stamp();
+  if (r.lang) c.lang = langOf(r.lang);
+  if (old) saveRow('Customers', c); else append('Customers', c);
+  return { phone: !!c.phone };
+}
 function submit(me, r) {
   const cache = CacheService.getScriptCache(), key = 'sub:' + me.id + ':' + clip(r.nonce, 40);
   const again = r.nonce && cache.get(key); // the phone retried after a lost connection
@@ -307,8 +334,8 @@ function submit(me, r) {
   const members = team().filter(m => m.active);
   const owner = (outlet && members.find(m => m.role === 'outlet_manager' && m.outlet === outlet)) || members.find(m => m.role === 'dept_manager' && m.department === cat.department);
   const c = {
-    ref, at: stamp(), outlet, category: cat.name, message, photos: ids.join(','), receipt: clip(r.receipt, 60), name: me.name, private: !!r.private,
-    phone: clip(r.phone, 30), customer_id: me.id, username: me.username, lang: langOf(r.lang), status: 'New',
+    ref, at: stamp(), outlet, category: cat.name, message, photos: ids.join(','), name: me.name, private: !!r.private,
+    phone: (customer(me.id) || { phone: '' }).phone, customer_id: me.id, username: me.username, lang: langOf(r.lang), status: 'New',
     priority: cat.name === 'Complaint' ? 'High' : 'Normal', department: cat.department, owner_id: owner ? owner.id : '', due: dayPlus(cat.days),
     topic: '', updated_at: stamp(), resolved_at: '', closed_at: '', rating: '', reopened: 0
   };

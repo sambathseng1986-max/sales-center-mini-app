@@ -40,7 +40,7 @@ const icon = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d
 const BUBBLE = `<svg viewBox="0 0 220 200" aria-hidden="true"><path d="M112 10c58 0 98 36 98 84s-40 84-98 84c-12 0-23-1-33-4-14 13-34 22-58 24 12-12 19-27 21-43C24 140 14 118 14 94c0-48 40-84 98-84z" fill="#fff"/><path d="M210 94c0 48-40 84-98 84-12 0-23-1-33-4-14 13-34 22-58 24 5-5 9-11 12-17 20-4 34-11 46-21 70 10 116-20 118-88 8 7 13 14 13 22z" fill="#f3e3a4"/><path d="M104 12c-6 12 2 24 14 22 10-2 12-15 3-18-6-2-11 4-7 9" fill="none" stroke="#101418" stroke-width="5" stroke-linecap="round"/><circle cx="80" cy="86" r="8" fill="#101418"/><circle cx="142" cy="86" r="8" fill="#101418"/><circle cx="83" cy="83" r="2.500" fill="#fff"/><circle cx="145" cy="83" r="2.500" fill="#fff"/><ellipse cx="60" cy="108" rx="13" ry="8" fill="#ff9d8a"/><ellipse cx="162" cy="108" rx="13" ry="8" fill="#ff9d8a"/><path d="M88 110c10 20 36 20 46 0z" fill="#101418"/><path d="M99 121c7-5 17-5 24 0-7 5-17 5-24 0z" fill="#ff7a66"/></svg>`;
 
 /* ---------- state ---------- */
-const blankForm = () => ({ category: '', outlet: null, message: '', receipt: '', phone: '', private: false, photos: [], nonce: String(Date.now()) + Math.random().toString(36).slice(2, 8) });
+const blankForm = () => ({ category: '', outlet: null, message: '', private: false, photos: [], nonce: String(Date.now()) + Math.random().toString(36).slice(2, 8) });
 const S = { d: null, tab: 'new', form: Object.assign(blankForm(), store.get(DEMO ? 'none' : 'draft', {})), sent: '', open: null, cust: null, draft: {}, asCustomer: false,
   persona: 'customer', filter: 'Pending', fOutlet: '', q: '', limit: 40, period: 90, mOutlet: '', busy: false };
 const isTeam = () => S.d && S.d.me.role !== 'customer' && !S.asCustomer;
@@ -113,12 +113,25 @@ function vNew() {
     <label class="f"><span>${T.outlet}</span><select id="f-outlet" data-f="outlet"><option value="?"${f.outlet == null ? ' selected' : ''} disabled>${T.pick}</option>${S.d.outlets.map(o => opt(o.name, outletName(o.name), f.outlet)).join('')}${opt('', T.noOutlet, f.outlet)}</select></label>
     <label class="f"><span>${T.message}</span><textarea id="f-message" data-f="message" maxlength="3000" placeholder="${T.messagePh}">${esc(f.message)}</textarea></label>
     <div class="f"><span>${T.photos}<small>${T.photosH}</small></span><div class="photos">${f.photos.map((p, i) => `<div><img src="${esc(p)}" alt="${T.photo} ${i + 1}"><button type="button" class="rm" data-a="rmPhoto" data-v="${i}" aria-label="${T.rmPhoto}">×</button></div>`).join('')}${f.photos.length < 4 ? `<label class="add">${icon('plus')}<input type="file" id="f-photos" accept="image/*" multiple aria-label="${T.addPhoto}"></label>` : ''}</div></div>
-    <div class="two"><label class="f"><span>${T.phone}<small>${T.optional}</small></span><input type="tel" id="f-phone" data-f="phone" maxlength="30" autocomplete="tel" value="${esc(f.phone)}"></label>
-    <label class="f"><span>${T.receipt}<small>${T.optional}</small></span><input type="text" id="f-receipt" data-f="receipt" maxlength="60" value="${esc(f.receipt)}"></label></div>
     <label class="check"><input type="checkbox" id="f-private" data-f="private"${f.private ? ' checked' : ''}><span>${T.private}<small>${T.privateH}</small></span></label>
     <button class="btn" type="submit">${T.send}</button>
+    <p class="hint center" style="margin-top:12px">${T.contactNote}</p>
   </form>
   ${S.d.me.role !== 'customer' ? '' : `<p class="center">${S.d.me.pending ? `<span class="hint">${T.waiting}</span>` : `<button class="link" data-a="join">${T.join}</button>`}</p>`}`;
+}
+const has69 = () => !!(TG.isVersionAtLeast && TG.isVersionAtLeast('6.9'));
+/** Telegram gives the ID, name and username by itself. The phone number needs one tap on its own
+    "share" window. Saying no is fine: the app still works. Asked at most once per opening. */
+let phoneAsked = false;
+function askPhone() {
+  if (DEMO || phoneAsked || !S.d.me.askPhone || !has69()) return;
+  phoneAsked = true; store.set('phoneAsked', 1);
+  try {
+    TG.requestContact(async (yes, ev) => {
+      if (!yes || !ev || !ev.response) return;
+      try { await api('hello', { lang, contact: ev.response }); S.d.me.askPhone = false; } catch (e) {}
+    });
+  } catch (e) {}
 }
 /** Shrinks a photo on the phone so it uploads quickly on mobile data. */
 function shrink(file) {
@@ -141,9 +154,10 @@ async function submitForm(btn) {
   btn.textContent = T.sending;
   try {
     // Lets the bot write to people who came through a link and never pressed Start.
-    if (IN_TG && TG.isVersionAtLeast && TG.isVersionAtLeast('6.9') && !tgUser.allows_write_to_pm) { try { TG.requestWriteAccess(); } catch (e) {} }
+    const popup = IN_TG && has69() && !tgUser.allows_write_to_pm ? new Promise(ok => { try { TG.requestWriteAccess(ok); } catch (e) { ok(); } }) : Promise.resolve();
     const r = await api('submit', Object.assign({}, f, { lang }));
     S.sent = r.ref; S.d.mine = r.mine; S.form = blankForm(); saveDraft(); haptic('success'); render(); scrollTo(0, 0);
+    popup.then(askPhone); // only if the number is still missing; the server adds it to this case
     if (S.d.me.role !== 'customer') load().catch(() => {});
   } catch (e) { btn.textContent = T.send; throw e; }
 }
@@ -164,7 +178,7 @@ function custPage() {
       <label class="f" style="text-align:left"><span>${a === 'yes' ? T.rateNote : T.noNote}</span><textarea id="d-answer" data-d="answerText">${esc(S.draft.answerText)}</textarea></label>
       <div class="two"><button type="button" class="btn ghost" data-a="answer" data-v="">${T.back}</button><button class="btn" type="submit">${T.confirm}</button></div></form>`}</section>`;
   return page(c.ref, `${ask}<section class="card"><h2>${T.progress}</h2>${steps(c)}</section>
-    <section class="card"><h2>${T.yours}</h2><p class="msg">${esc(c.message)}</p>${photosHtml(c)}<p class="hint" style="margin-top:10px">${esc(catName(c.category))} · ${esc(outletName(c.outlet))} · ${when(c.at)}${c.receipt ? ` · ${T.receipt} ${esc(c.receipt)}` : ''}</p></section>
+    <section class="card"><h2>${T.yours}</h2><p class="msg">${esc(c.message)}</p>${photosHtml(c)}<p class="hint" style="margin-top:10px">${esc(catName(c.category))} · ${esc(outletName(c.outlet))} · ${when(c.at)}</p></section>
     <section class="card"><h2>${T.history}</h2><ul class="line">${c.events.slice().reverse().map(e => `<li class="${esc(e.kind)}"><div class="t"><b>${e.kind === 'customer' ? T.you : e.kind === 'status' ? esc(T.st[e.status]) : 'Baby Outlet'}</b><span>${when(e.at)}</span></div>${e.text ? `<p class="msg">${esc(e.text)}</p>` : ''}</li>`).join('')}</ul></section>
     ${c.status === 'Closed' ? `<p class="hint center">${T.closedNote}</p>` : `<form class="card" data-form="reply"><label class="f"><span>${T.write}</span><textarea id="d-reply" data-d="reply" maxlength="2000" placeholder="${T.writePh}">${esc(S.draft.reply)}</textarea></label><button class="btn" type="submit">${T.sendMsg}</button></form>`}`);
 }
@@ -213,13 +227,17 @@ function caseList(base) {
   if (!l.length) return `<p class="empty">${t('No cases here.')}</p>`;
   return `<div class="list">${l.slice(0, S.limit).map(caseCard).join('')}</div>${l.length > S.limit ? `<p class="center"><button class="link" data-a="more">${t('Show more ({n})', { n: l.length - S.limit })}</button></p>` : ''}`;
 }
+function contactHtml({ contact: k }) {
+  if (!k) return `<dt>${t('Phone')}</dt><dd>${t('Visible to managers of this case')}</dd>`;
+  return `<dt>${t('Phone')}</dt><dd>${k.phone ? `<a href="tel:${esc(k.phone)}">${esc(k.phone)}</a>` : t('Not shared')}</dd><dt>Telegram</dt><dd>${/^\w+$/.test(k.username) ? `<a href="https://t.me/${esc(k.username)}" target="_blank" rel="noopener">@${esc(k.username)}</a> · ` : ''}ID ${esc(k.id)}</dd>`;
+}
 function casePage() {
   const { case: c, events, tasks } = S.open, D = S.draft, dis = c.canManage ? '' : ' disabled';
   const kinds = ['internal'].concat(c.canWork ? ['action', 'public'] : []);
   const next = STATUSES.slice(1).filter(s => s !== c.status && ((s !== 'Closed' && c.status !== 'Closed') || c.canManage));
   return page(c.ref, `<section class="card"><div class="case" style="padding:0;cursor:default"><span class="h"><b>${esc(catName(c.category))} · ${esc(outletName(c.outlet))}</b>${late(c) ? `<span class="tag bad">${t('Overdue')}</span>` : ''}</span></div>
       <p class="msg" style="margin-top:8px">${esc(c.message)}</p>${photosHtml(c)}
-      <dl><dt>${t('Customer')}</dt><dd>${c.private ? (c.name ? esc(c.name) + ' · ' : '') + t('Asked to stay private') : esc(c.name)}</dd>${c.phone ? `<dt>${t('Phone')}</dt><dd><a href="tel:${esc(c.phone.replace(/[^+\d]/g, ''))}">${esc(c.phone)}</a></dd>` : c.hasPhone ? `<dt>${t('Phone')}</dt><dd>${t('Visible to managers of this case')}</dd>` : ''}${c.receipt ? `<dt>${t('Receipt')}</dt><dd>${esc(c.receipt)}</dd>` : ''}<dt>${t('Sent')}</dt><dd>${when(c.at)}</dd>${c.rating ? `<dt>${t('Rating')}</dt><dd>${t('{n}/5 stars', { n: c.rating })}</dd>` : ''}${c.reopened ? `<dt>${t('Reopened')}</dt><dd>${t('{n} times', { n: c.reopened })}</dd>` : ''}</dl></section>
+      <dl><dt>${t('Customer')}</dt><dd>${c.private ? (c.name ? esc(c.name) + ' · ' : '') + t('Asked to stay private') : esc(c.name)}</dd>${contactHtml(c)}<dt>${t('Sent')}</dt><dd>${when(c.at)}</dd>${c.rating ? `<dt>${t('Rating')}</dt><dd>${t('{n}/5 stars', { n: c.rating })}</dd>` : ''}${c.reopened ? `<dt>${t('Reopened')}</dt><dd>${t('{n} times', { n: c.reopened })}</dd>` : ''}</dl></section>
     <section class="card"><h2>${t('Status')}</h2>${steps(c)}
       ${c.canWork && next.length ? `<form data-form="status" style="margin-top:18px"><div class="seg">${next.map(s => `<button type="button" data-a="next" data-v="${s}" aria-pressed="${D.status === s}">${t(s)}</button>`).join('')}</div>
       ${D.status ? `<label class="f"><span>${t('Message to the customer')}<small>${t(['Resolved', 'Closed'].includes(D.status) ? 'Required. Say what was done.' : 'Optional. They are told about the new status either way.')}</small></span><textarea id="d-status" data-d="statusText" maxlength="2000">${esc(D.statusText)}</textarea></label><button class="btn" type="submit">${t('Change to {s}', { s: t(D.status) })}</button>` : ''}</form>` : ''}
@@ -382,7 +400,7 @@ function demoBar() {
   bar.hidden = false;
 }
 /* The demo runs the backend file unchanged and only swaps the sign-in and the clock. */
-const DEMO_WRAP = ['window.compileBackend=function(gas,caller,clock){const{SpreadsheetApp,PropertiesService,CacheService,LockService,ScriptApp,DriveApp,ContentService,UrlFetchApp,Utilities}=gas;\n', '\nauth=function(){return caller()};now=clock;return{doPost,setup};};'];
+const DEMO_WRAP = ['window.compileBackend=function(gas,caller,clock){const{SpreadsheetApp,PropertiesService,CacheService,LockService,ScriptApp,DriveApp,ContentService,UrlFetchApp,Utilities}=gas;\n', '\nauth=function(){return caller()};signed=JSON.parse;now=clock;return{doPost,setup};};'];
 (async () => {
   try {
     if (!DEMO && !IN_TG) {
@@ -398,6 +416,8 @@ const DEMO_WRAP = ['window.compileBackend=function(gas,caller,clock){const{Sprea
     if (hit) S.form.outlet = hit.name;
     if (S.d.me.role !== 'customer' && hit) S.asCustomer = true;
     render();
+    if (S.d.me.greet) api('hello', { lang }).catch(() => {});
+    if (!store.get('phoneAsked', 0)) askPhone();
     const ref = Q.get('ref');
     if (ref) { if (S.d.mine.some(c => c.ref === ref) && !(isTeam() && S.d.cases.some(c => c.ref === ref))) { S.asCustomer = true; S.tab = 'mine'; render(); await openMine(ref); } else if (isTeam()) await openCase(ref); }
     if (!DEMO) { setInterval(refresh, 60000); document.addEventListener('visibilitychange', refresh); }

@@ -21,7 +21,8 @@ function boot() {
   const as = (u, action, d) => raw(Object.assign({ action, initData: sign(u) }, d));
   const ok = (u, a, d) => { const r = as(u, a, d); assert.ok(r.ok, r.error); return r; };
   const no = (u, a, d, re) => { const r = as(u, a, d); assert.equal(r.ok, false, a + ' should be refused'); if (re) assert.match(r.error, re); };
-  return { B, gas, sign, raw, as, ok, no, sent: gas._.sent, sheet: n => gas._.sheets[n].rows, pass: d => t += d * 864e5 };
+  const contact = (u, phone_number, user_id = u.id) => sign(u, { contact: JSON.stringify({ user_id, phone_number }) });
+  return { B, gas, contact, sign, raw, as, ok, no, sent: gas._.sent, sheet: n => gas._.sheets[n].rows, pass: d => t += d * 864e5 };
 }
 const U = (id, first_name) => ({ id, first_name });
 const boss = U(1, 'Boss'), mgr = U(2, 'Manager TK'), staff = U(3, 'Staff TK'), other = U(4, 'Staff SR'), buyer = U(5, 'Purchasing'), cust = U(50, 'Sok & Co'), cust2 = U(51, 'Lina');
@@ -78,9 +79,10 @@ test('submit: bad input, photo type and daily limit', () => {
 });
 
 test('text is stored as text: formulas and phone numbers', () => {
-  const x = withTeam(), { ref } = x.ok(cust, 'submit', fb({ message: '=IMPORTXML("http://x")', phone: '012345678' }));
+  const x = withTeam(); x.ok(cust, 'hello', { contact: x.contact(cust, '85512345678') });
+  const { ref } = x.ok(cust, 'submit', fb({ message: '=IMPORTXML("http://x")' }));
   const c = x.ok(boss, 'case', { ref }).case;
-  assert.equal(c.message, '=IMPORTXML("http://x")'); assert.equal(c.phone, '012345678');
+  assert.equal(c.message, '=IMPORTXML("http://x")'); assert.equal(c.contact.phone, '+85512345678');
 });
 
 test('customers see only their own feedback, and nothing internal', () => {
@@ -96,9 +98,10 @@ test('customers see only their own feedback, and nothing internal', () => {
 });
 
 test('who may do what in the team; private names', () => {
-  const x = withTeam(), { ref } = x.ok(cust, 'submit', fb({ private: true, phone: '012' }));
+  const x = withTeam(); x.ok(cust, 'hello', { contact: x.contact(cust, '85512999') });
+  const { ref } = x.ok(cust, 'submit', fb({ private: true }));
   assert.equal(x.ok(other, 'bootstrap').cases.length, 1); // everyone sees every case
-  for (const u of [mgr, staff, other]) { const s = JSON.stringify(x.ok(u, 'case', { ref })); assert.ok(!s.includes('Sok') && !s.includes('"012"') && !s.includes('"50"')); }
+  for (const u of [mgr, staff, other]) { const s = JSON.stringify(x.ok(u, 'case', { ref })); assert.ok(!s.includes('Sok') && !s.includes('85512999') && !s.includes('"50"')); }
   assert.equal(x.ok(boss, 'case', { ref }).case.name, 'Sok & Co');
   x.ok(other, 'addEvent', { ref, kind: 'internal', text: 'We had this too' });
   x.no(other, 'addEvent', { ref, kind: 'public', text: 'x' }); x.no(other, 'setStatus', { ref, status: 'Under Review' });
@@ -164,4 +167,20 @@ test('every word on screen and every message exists in all three languages', () 
   const missing = [...need].filter(k => /^[A-Z{]/.test(k) && !TR[k]); assert.deepEqual(missing, []);
   for (const [k, v] of Object.entries(TR)) { assert.equal(v.length, 2, k); const ph = s => (s.match(/\{\w+\}/g) || []).sort().join(); v.forEach(s => assert.ok(s && ph(s) === ph(k), k)); }
   for (const m of [...app.matchAll(/const (?:ROLE|KIND) = \{([^}]+)\}/g)]) for (const q of m[1].matchAll(/: '([^']+)'/g)) assert.ok(TR[q[1]], q[1]);
+});
+
+test('customer details are saved by themselves; phone only when really shared', () => {
+  const x = withTeam(), u = { id: 60, first_name: 'Srey', last_name: 'Neang', username: 'srey_n' }, row = () => x.sheet('Customers').slice(1).find(r => r[0] === '60');
+  let me = x.ok(u, 'bootstrap').me; assert.ok(me.greet && me.askPhone);
+  x.ok(u, 'hello', { lang: 'zh' }); assert.deepEqual(row().slice(0, 5), ['60', 'Srey Neang', 'srey_n', '', 'zh']);
+  me = x.ok(u, 'bootstrap').me; assert.ok(!me.greet && me.askPhone);
+  const { ref } = x.ok(u, 'submit', fb());
+  x.no(u, 'hello', { contact: x.contact(u, '85599', 1) }, /verify/); // someone else's number
+  x.no(u, 'hello', { contact: x.contact(u, '85599').replace('85599', '85588') }, /verify/); // changed on the way
+  x.ok(u, 'hello', { contact: x.contact(u, '855 12-345') }); assert.equal(row()[3], '+85512345');
+  assert.deepEqual(x.ok(mgr, 'case', { ref }).case.contact, { phone: '+85512345', username: 'srey_n', id: '60' }); // added to the case already sent
+  assert.equal(x.ok(staff, 'case', { ref }).case.contact, null);
+  assert.equal(x.ok(u, 'bootstrap').me.askPhone, false); assert.equal(x.sheet('Customers').length, 2);
+  x.ok(u, 'hello', { lang: 'km' }); assert.equal(row()[3], '+85512345');
+  x.ok(mgr, 'hello', {}); assert.equal(x.sheet('Customers').length, 2); // the team is not listed as customers
 });

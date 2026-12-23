@@ -83,9 +83,9 @@ function setup() {
 function setupBot() {
   if (!prop('WEBAPP_URL')) throw new Error('Set the WEBAPP_URL script property first.');
   const about = {
-    km: ['ផ្ញើមតិទៅ Baby Outlet និងតាមដានរហូតដល់បានដោះស្រាយ។', 'សូមប្រាប់ Baby Outlet ពីអ្វីដែលអ្នកគិត។ ចុច Start រួចចុចប៊ូតុង Feedback ដើម្បីផ្ញើសំណូមពរ ការសរសើរ ឬបញ្ហា និងតាមដានចម្លើយរបស់យើង។'],
-    en: ['Share feedback with Baby Outlet and follow it until it is solved.', 'Tell Baby Outlet what you think. Tap Start, then the Feedback button, to send a suggestion, compliment or problem and follow our answer.'],
-    zh: ['向 Baby Outlet 提交反馈，并跟进直至解决。', '欢迎告诉 Baby Outlet 您的想法。点击 Start，再点击 Feedback 按钮，即可提交建议、表扬或问题，并查看我们的回复。']
+    km: ['ផ្ញើមតិទៅ Baby Outlet និងតាមដានរហូតដល់បានដោះស្រាយ។', 'សូមប្រាប់ Baby Outlet ពីអ្វីដែលអ្នកគិត។ ចុច Start រួចចុចប៊ូតុង Feedback ដើម្បីផ្ញើសំណូមពរ ការសរសើរ ឬបញ្ហា។'],
+    en: ['Share feedback with Baby Outlet and follow it until it is solved.', 'Tell Baby Outlet what you think. Tap Start, then the Feedback button, to send a suggestion, compliment or problem.'],
+    zh: ['向 Baby Outlet 提交反馈，并跟进直至解决。', '欢迎告诉 Baby Outlet 您的想法。点击 Start，再点击 Feedback 按钮，即可提交建议、表扬或问题。']
   };
   const calls = [
     ['setChatMenuButton', { menu_button: { type: 'web_app', text: 'Feedback', web_app: { url: prop('WEBAPP_URL') } } }]
@@ -222,10 +222,10 @@ function log(me, action, detail) { append('Log', { at: stamp(), telegram_id: me.
 
 /* ---------------- what each side may see ---------------- */
 const PUBLIC_KINDS = ['status', 'public', 'customer'];
-/** Customer copy: no staff names, internal comments, tasks, owner or target date. */
+/** Customer copy: no staff names, status notes, internal comments, tasks, owner or target date. */
 function forCustomer(c, events) {
   const o = { ref: c.ref, at: c.at, outlet: c.outlet, category: c.category, message: c.message, photos: photoIds(c).length, status: c.status, updated_at: c.updated_at, rating: c.rating };
-  if (events) o.events = events.filter(e => e.ref === c.ref && PUBLIC_KINDS.includes(e.kind)).map(e => ({ at: e.at, kind: e.kind, status: e.status, text: String(e.text) }));
+  if (events) o.events = events.filter(e => e.ref === c.ref && PUBLIC_KINDS.includes(e.kind)).map(e => ({ at: e.at, kind: e.kind, status: e.status, text: e.kind === 'status' ? '' : String(e.text) }));
   return o;
 }
 /** Team copy: a private name is shown to management only, contact details to people who manage the case. */
@@ -365,7 +365,7 @@ function reply(me, r) {
   tellResponsible(c, 'replied', { text: clip(text, 500) });
   return myCase(me, r);
 }
-/** The customer says whether a resolved case is really solved. Yes closes it, no reopens it. */
+/** Optional: a customer who opens a resolved case may say whether it is solved. Yes closes it, no reopens it. */
 function confirm(me, r) {
   const c = ownCase(me, r.ref), note = clip(r.text, 2000);
   if (c.status !== 'Resolved') throw new Error('This feedback is not waiting for your answer.');
@@ -410,12 +410,13 @@ function workable(me, ref) {
   if (!canWork(me, c)) throw new Error('Only the responsible outlet, department or person can do this. You can still add an internal comment.');
   return c;
 }
+/** The note is for the team. Customers are not messaged; they see the new status if they open the app. */
 function setStatus(me, r) {
   const c = workable(me, r.ref), text = clip(r.text, 2000);
   if (!STATUSES.includes(r.status) || r.status === 'New') throw new Error('Choose a status.');
   if (r.status === c.status) throw new Error('The case already has this status.');
-  if ((r.status === 'Closed' || c.status === 'Closed') && !canManage(me, c)) throw new Error('Only a manager can close or reopen a case without the customer.');
-  if (['Resolved', 'Closed'].includes(r.status) && !text) throw new Error('Write a message telling the customer what was done.');
+  if ((r.status === 'Closed' || c.status === 'Closed') && !canManage(me, c)) throw new Error('Only a manager can close or reopen a case.');
+  if (['Resolved', 'Closed'].includes(r.status) && !text) throw new Error('Write what was done.');
   const was = c.status;
   c.status = r.status; c.updated_at = stamp();
   if (r.status === 'Resolved') c.resolved_at = stamp();
@@ -426,7 +427,6 @@ function setStatus(me, r) {
   }
   saveRow('Cases', c);
   addEv(c.ref, 'status', text, me, r.status);
-  tellCustomer(c, MSG[r.status], text);
   return detail(me, c.ref);
 }
 function addEvent(me, r) {
@@ -521,10 +521,6 @@ function setLang(me, r) {
 /* ---------------- Telegram messages ---------------- */
 const MSG = {
   received: { km: '💛 សូមអរគុណ! យើងបានទទួលមតិរបស់អ្នកហើយ។', en: '💛 Thank you! We received your feedback.', zh: '💛 谢谢您！我们已收到您的反馈。' },
-  'Under Review': { km: '👀 ក្រុមការងារកំពុងពិនិត្យមតិរបស់អ្នក។', en: '👀 Our team is reviewing your feedback.', zh: '👀 我们的团队正在查看您的反馈。' },
-  'In Progress': { km: '🛠 យើងកំពុងដោះស្រាយមតិរបស់អ្នក។', en: '🛠 We are working on your feedback.', zh: '🛠 我们正在处理您的反馈。' },
-  Resolved: { km: '✅ យើងមានចម្លើយជូនអ្នក។ សូមបើកមើល ហើយប្រាប់យើងថាបានដោះស្រាយឬនៅ។', en: '✅ We have an answer for you. Please open it and tell us if it is solved.', zh: '✅ 我们已给您答复。请打开查看，并告诉我们问题是否已解决。' },
-  Closed: { km: '💛 មតិរបស់អ្នកត្រូវបានបិទ។ សូមអរគុណដែលជួយយើងឱ្យកាន់តែប្រសើរ។', en: '💛 Your feedback is now closed. Thank you for helping us improve.', zh: '💛 您的反馈已关闭。感谢您帮助我们改进。' },
   update: { km: '💬 Baby Outlet បានផ្ញើព័ត៌មានថ្មីជូនអ្នក។', en: '💬 Baby Outlet sent you an update.', zh: '💬 Baby Outlet 给您发来了新消息。' },
   open: { km: 'បើកមតិរបស់ខ្ញុំ', en: 'Open my feedback', zh: '打开我的反馈' }
 };
@@ -566,6 +562,7 @@ function fill(key, lang, vars) {
 function say(member, key, vars, ref) { send(member.id, fill(key, member.lang, vars), ref, TEAM_MSG.open[member.lang]); }
 function sayTo(id, key, vars, ref) { const m = team().find(x => x.id === id); if (m) say(m, key, vars, ref); }
 function sayGroup(key, vars) { if (prop('REPORT_CHAT_ID')) send(prop('REPORT_CHAT_ID'), fill(key, langOf(prop('GROUP_LANG')), vars)); }
+/* Customers get only two kinds of message: one thank-you with their reference number, and what the team chooses to send. */
 function tellCustomer(c, msg, text) {
   const lang = langOf(c.lang);
   send(c.customer_id, `${msg[lang]}\n${c.ref}${text ? '\n\n' + text : ''}`, c.ref, MSG.open[lang]);

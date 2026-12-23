@@ -20,10 +20,15 @@ All screen words are in `i18n.js`, and Telegram messages are in `backend/Code.gs
 
 | Status | Who moves it | What happens |
 |---|---|---|
-| New | Customer sends it | Gets a reference such as `BO-2612-0001`, a department, a responsible person and a target date. The customer and the team get a Telegram message |
-| Under Review, In Progress | Responsible outlet, department or person | The customer is told, with an optional message |
-| Resolved | Same people | A message saying what was done is required. The customer is asked if it is solved |
-| Closed | Customer confirms and gives 1 to 5 stars, or a manager closes it | If the customer says it is not solved, the case goes back to In Progress |
+| New | Customer sends it | Gets a reference such as `BO-2612-0001`, a department, a responsible person and a target date. The team gets a Telegram message; the customer gets one thank-you |
+| Under Review, In Progress | Responsible outlet, department or person | An optional note for the team |
+| Resolved | Same people | A note saying what was done is required, for the team only |
+| Closed | A manager, after checking the result | A note is required, for the team only |
+
+**Customers are not disturbed.** Changing the status never sends them a message. After the thank-you they hear from
+the bot only when the team chooses **Message to customer** on a case. Managers can also call or write to them
+directly from the phone number and @username on the case. A customer who opens the app can see the status, and once
+a case is Resolved may rate it or say it is not solved, which reopens it.
 
 The responsible person is chosen automatically: the outlet's manager, otherwise the manager of
 the category's department. If there is neither, the case shows under **Nobody responsible**.
@@ -40,7 +45,7 @@ the category's department. If there is neither, the case shows under **Nobody re
 | Name of a customer who asked to stay private | | | | Yes |
 | Approve team members | | | | Admin only |
 
-Customers never see staff names, internal comments, recorded actions, tasks or target dates.
+Customers never see staff names, status notes, internal comments, recorded actions, tasks or target dates.
 
 ## Customer details
 

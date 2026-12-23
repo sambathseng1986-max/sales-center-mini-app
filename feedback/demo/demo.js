@@ -65,7 +65,7 @@
       if (how === 'review') return;
       at(d - 0.7); step(ref, 'In Progress', 'យើងកំពុងពិនិត្យរឿងនេះជាមួយក្រុមការងារ។');
       if (how === 'progress') return;
-      at(d - days); step(ref, 'Resolved', 'អរគុណដែលបានប្រាប់យើង។ យើងបានដោះស្រាយ និងណែនាំក្រុមការងារហើយ។');
+      at(d - days); step(ref, 'Resolved', 'បានដោះស្រាយ និងណែនាំក្រុមការងារហើយ។');
       if (how === 'closed') { at(d - days, 6); call(cust, 'confirm', { ref, solved: true, rating: stars, text: '' }); }
     });
 
@@ -73,12 +73,13 @@
     share(P.customer, '85512555199');
     at(5); let ref = call('customer', 'submit', { outlet: 'Toul Kork', category: 'Service Issue', message: 'ខ្ញុំសុំជំនួយរកគ្រឿងរទេះរុញកូន ហើយរង់ចាំយូរណាស់។ បុគ្គលិករវល់នៅបេឡាករ។', lang: 'km' }).ref;
     at(4.8); call('outlet_manager', 'assign', { ref, topic: 'Long wait at cashier' });
-    call('outlet_manager', 'setStatus', { ref, status: 'Under Review', text: 'អរគុណដែលបានប្រាប់យើង។ ខ្ញុំកំពុងពិនិត្យមើលអ្វីដែលបានកើតឡើងនៅថ្ងៃនោះ។' });
+    call('outlet_manager', 'setStatus', { ref, status: 'Under Review', text: 'ខ្ញុំកំពុងពិនិត្យមើលអ្វីដែលបានកើតឡើងនៅថ្ងៃនោះ។' });
     at(4); call('outlet_manager', 'addTask', { ref, text: 'ទូរស័ព្ទទៅអតិថិជនអំពីគ្រឿងរទេះរុញ', assignee_id: P.staff.id, due: '' });
     call('outlet_manager', 'addEvent', { ref, kind: 'internal', text: 'បុគ្គលិក ២ ក្នុងចំណោម ៥ នាក់សម្រាកក្នុងពេលតែមួយ។ ត្រូវប្តូរកាលវិភាគសម្រាក។' });
     at(3); call('outlet_manager', 'addEvent', { ref, kind: 'action', text: 'កាលវិភាគសម្រាកថ្មី៖ ត្រូវមានម្នាក់យ៉ាងតិចនៅកន្លែងលក់ពីម៉ោង ៥ ដល់ ៨ យប់។' });
     call('outlet_manager', 'setStatus', { ref, status: 'In Progress', text: 'យើងកំពុងប្តូរកាលវិភាគពេលល្ងាច ដើម្បីឱ្យមានអ្នកជួយជានិច្ច។' });
     at(2.5); call('customer', 'reply', { ref, text: 'អរគុណ។ ខ្ញុំនៅតែត្រូវការគ្រឿងរទេះរុញនោះ។' });
+    at(2); call('outlet_manager', 'addEvent', { ref, kind: 'public', text: 'គ្រឿងរទេះរុញរបស់អ្នកមានហើយ។ សូមមកយកនៅសាខាទួលគោកគ្រប់ពេល។' });
     at(11); ref = call('customer', 'submit', { outlet: 'Online', category: 'Suggestion', message: 'សូមបង្ហាញថ្ងៃផុតកំណត់នៃម្សៅទឹកដោះគោនៅលើគេហទំព័រ។', lang: 'km' }).ref;
     at(10); call('top_management', 'assign', { ref, topic: 'Product quality', owner_id: P.top_management.id });
     step(ref, 'In Progress', 'ជាគំនិតល្អ។ យើងកំពុងបន្ថែមវានៅលើទំព័រផលិតផល។');

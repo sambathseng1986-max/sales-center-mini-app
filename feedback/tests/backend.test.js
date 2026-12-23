@@ -117,9 +117,8 @@ test('who may do what in the team; private names', () => {
 test('from submission to resolution: reopen, then confirm and rate', () => {
   const x = withTeam(), { ref } = x.ok(cust, 'submit', fb({ lang: 'km' }));
   x.no(cust, 'confirm', { ref, solved: true, rating: 5 }, /not waiting/);
-  x.no(mgr, 'setStatus', { ref, status: 'Resolved' }, /what was done/);
+  x.no(mgr, 'setStatus', { ref, status: 'Resolved' }, /Write what was done/);
   x.ok(mgr, 'setStatus', { ref, status: 'Resolved', text: 'Fixed' });
-  assert.match(x.sent.filter(m => m.chat_id === '50').at(-1).text, /យើងមានចម្លើយ[\s\S]*Fixed/);
   x.pass(5);
   x.no(cust, 'confirm', { ref, solved: false, text: '' });
   assert.equal(x.ok(cust, 'confirm', { ref, solved: false, text: 'Still slow' }).case.status, 'In Progress');
@@ -149,7 +148,7 @@ test('languages: Khmer by default, each person gets their own, switching follows
   x.ok(mgr, 'setLang', { lang: 'zh' }); x.ok(staff, 'setLang', { lang: 'nonsense' });
   const { ref } = x.ok(cust, 'submit', fb({ lang: 'zh' }));
   assert.match(last('50'), /谢谢您/); assert.match(last('2'), /投诉\n堆谷[\s\S]*负责人：Manager TK（客户服务部）/); assert.match(last('3'), /ការត្អូញត្អែរ\nទួលគោក/);
-  x.ok(cust, 'setLang', { lang: 'en' }); x.ok(mgr, 'setStatus', { ref, status: 'In Progress' }); assert.match(last('50'), /We are working/);
+  x.ok(cust, 'setLang', { lang: 'en' }); x.ok(mgr, 'addEvent', { ref, kind: 'public', text: 'Hi' }); assert.match(last('50'), /sent you an update[\s\S]*Hi/);
   assert.equal(x.ok(boss, 'case', { ref }).case.category, 'Complaint'); // the Sheet keeps one name for reports
   x.gas._.props.REPORT_CHAT_ID = '-100'; x.ok(cust2, 'submit', fb({ outlet: '' })); assert.match(last('-100'), /មិនជាក់លាក់សាខា/);
 });
@@ -183,4 +182,14 @@ test('customer details are saved by themselves; phone only when really shared', 
   assert.equal(x.ok(u, 'bootstrap').me.askPhone, false); assert.equal(x.sheet('Customers').length, 2);
   x.ok(u, 'hello', { lang: 'km' }); assert.equal(row()[3], '+85512345');
   x.ok(mgr, 'hello', {}); assert.equal(x.sheet('Customers').length, 2); // the team is not listed as customers
+});
+
+test('customers are not disturbed: one thank-you, then only what the team chooses to send', () => {
+  const x = withTeam(), { ref } = x.ok(cust, 'submit', fb()), got = () => x.sent.filter(m => m.chat_id === '50').length;
+  assert.equal(got(), 1);
+  x.ok(mgr, 'setStatus', { ref, status: 'Under Review' }); x.ok(mgr, 'setStatus', { ref, status: 'In Progress', text: 'TEAMNOTE' });
+  x.ok(staff, 'setStatus', { ref, status: 'Resolved', text: 'TEAMNOTE' }); x.ok(mgr, 'setStatus', { ref, status: 'Closed', text: 'TEAMNOTE' });
+  x.B.morningReminders(); assert.equal(got(), 1);
+  const s = JSON.stringify(x.ok(cust, 'myCase', { ref })); assert.ok(s.includes('Closed') && !s.includes('TEAMNOTE'));
+  assert.ok(JSON.stringify(x.ok(mgr, 'case', { ref })).includes('TEAMNOTE'));
 });

@@ -89,3 +89,7 @@ Save the workbook in Excel before uploading so the formula results are stored.
 - Google Apps Script handles a small team comfortably (dozens of users).
   If you outgrow it, the same API (`bootstrap`, `addDaily`, `addIssue`, `updateIssue`,
   `importSnapshot`) can move to any server.
+
+## Also in this repository
+
+[`feedback/`](feedback/README.md): the Baby Outlet customer feedback Mini App. It has its own bot, Google Sheet and backend.

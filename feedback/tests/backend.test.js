@@ -1,0 +1,141 @@
+/* Runs backend/Code.gs with real Telegram signature checks. Usage: node --test feedback/tests/backend.test.js */
+const test = require('node:test'), assert = require('node:assert'), crypto = require('node:crypto'), fs = require('node:fs'), path = require('node:path');
+require('../demo/gas-mock.js');
+const CODE = fs.readFileSync(path.join(__dirname, '../backend/Code.gs'), 'utf8');
+const TOKEN = '1:TEST';
+
+function boot() {
+  const hmac = (v, k) => Array.from(crypto.createHmac('sha256', Buffer.from(k.map(b => b & 255))).update(Buffer.from(v.map(b => b & 255))).digest()).map(b => (b > 127 ? b - 256 : b));
+  const gas = globalThis.makeGas({ hmac }), names = Object.keys(gas).filter(k => k !== '_');
+  let t = Date.now();
+  const B = new Function(...names, 'clock', CODE + '\nnow=clock;return{doPost,setup,setupBot,morningReminders};')(...names.map(k => gas[k]), () => new Date(t));
+  Object.assign(gas._.props, { BOT_TOKEN: TOKEN, WEBAPP_URL: 'https://example.test/feedback/' });
+  B.setup(); B.setup(); // running it twice must be harmless
+  const sign = (u, over) => {
+    const f = Object.assign({ auth_date: String(Math.floor(Date.now() / 1000)), query_id: 'q', user: JSON.stringify(u) }, over);
+    const check = Object.keys(f).sort().map(k => k + '=' + f[k]).join('\n');
+    const hash = crypto.createHmac('sha256', crypto.createHmac('sha256', 'WebAppData').update(TOKEN).digest()).update(check).digest('hex');
+    return new URLSearchParams(Object.assign({}, f, { hash })).toString();
+  };
+  const raw = o => JSON.parse(B.doPost({ postData: { contents: JSON.stringify(o) } }));
+  const as = (u, action, d) => raw(Object.assign({ action, initData: sign(u) }, d));
+  const ok = (u, a, d) => { const r = as(u, a, d); assert.ok(r.ok, r.error); return r; };
+  const no = (u, a, d, re) => { const r = as(u, a, d); assert.equal(r.ok, false, a + ' should be refused'); if (re) assert.match(r.error, re); };
+  return { B, gas, sign, raw, as, ok, no, sent: gas._.sent, sheet: n => gas._.sheets[n].rows, pass: d => t += d * 864e5 };
+}
+const U = (id, first_name) => ({ id, first_name });
+const boss = U(1, 'Boss'), mgr = U(2, 'Manager TK'), staff = U(3, 'Staff TK'), other = U(4, 'Staff SR'), buyer = U(5, 'Purchasing'), cust = U(50, 'Sok & Co'), cust2 = U(51, 'Lina');
+const fb = o => Object.assign({ outlet: 'Toul Kork', category: 'Complaint', message: 'Long wait', lang: 'en' }, o);
+function withTeam() {
+  const x = boot();
+  x.ok(boss, 'joinTeam');
+  [[mgr, 'outlet_manager', 'Toul Kork', ''], [staff, 'staff', 'Toul Kork', ''], [other, 'staff', 'Siem Reap', ''], [buyer, 'dept_manager', '', 'Purchasing']]
+    .forEach(([u, role, outlet, department]) => { x.ok(u, 'joinTeam'); x.ok(boss, 'saveMember', { id: String(u.id), role, outlet, department, active: true }); });
+  x.sent.length = 0;
+  return x;
+}
+
+test('sign-in: forged, unsigned and old sessions are refused', () => {
+  const x = boot();
+  assert.match(x.raw({ action: 'bootstrap' }).error, /Telegram bot/);
+  assert.match(x.raw({ action: 'bootstrap', initData: x.sign(cust).replace('Sok', 'Bad') }).error, /verify/);
+  assert.match(x.raw({ action: 'bootstrap', initData: x.sign(cust, { auth_date: '1000' }) }).error, /expired/);
+  x.no(cust, 'constructor', {}, /Unknown action/);
+  x.no(cust, 'setup', {}, /Unknown action/);
+});
+
+test('team access: only the first request becomes admin, others wait', () => {
+  const x = boot();
+  assert.equal(x.ok(boss, 'joinTeam').role, 'admin');
+  assert.equal(x.ok(staff, 'joinTeam').pending, true);
+  assert.ok(x.sent.some(m => m.chat_id === '1' && /asks to join/.test(m.text)));
+  assert.equal(x.ok(staff, 'bootstrap').cases, undefined);
+  x.no(staff, 'saveMember', { id: '3', role: 'admin', active: true }, /admin/);
+  x.no(boss, 'saveMember', { id: '1', role: 'staff', active: true }, /own admin/);
+  x.no(boss, 'saveMember', { id: '3', role: 'staff', active: true }, /outlet/);
+});
+
+test('submit: reference, owner, target date, notifications, no duplicate on retry', () => {
+  const x = withTeam(), a = x.ok(cust, 'submit', fb({ nonce: 'n1' })), b = x.ok(cust, 'submit', fb({ nonce: 'n1' }));
+  assert.match(a.ref, /^BO-\d{4}-0001$/); assert.equal(a.ref, b.ref);
+  assert.equal(x.sheet('Cases').length, 2);
+  const c = x.ok(boss, 'case', { ref: a.ref }).case;
+  assert.equal(c.owner_id, '2'); assert.equal(c.department, 'Customer Service'); assert.equal(c.priority, 'High');
+  const to = x.sent.map(m => m.chat_id);
+  ['50', '2', '3', '1'].forEach(id => assert.ok(to.includes(id), 'message to ' + id));
+  assert.ok(!to.includes('4') && !to.includes('5'));
+  assert.match(x.sent[0].reply_markup.inline_keyboard[0][0].web_app.url, /\?ref=BO-/);
+  assert.equal(x.ok(boss, 'case', { ref: x.ok(cust, 'submit', fb({ outlet: 'Siem Reap', category: 'Product Issue' })).ref }).case.owner_id, '5');
+});
+
+test('submit: bad input, photo type and daily limit', () => {
+  const x = withTeam();
+  x.no(cust, 'submit', fb({ message: '  ' })); x.no(cust, 'submit', fb({ category: 'X' })); x.no(cust, 'submit', fb({ outlet: 'Nowhere' }));
+  x.no(cust, 'submit', fb({ photos: ['data:image/jpeg;base64,' + btoa('<svg>')] }), /images/);
+  for (let i = 0; i < 10; i++) x.ok(cust, 'submit', fb());
+  x.no(cust, 'submit', fb(), /limit/);
+  x.ok(cust2, 'submit', fb());
+});
+
+test('text is stored as text: formulas and phone numbers', () => {
+  const x = withTeam(), { ref } = x.ok(cust, 'submit', fb({ message: '=IMPORTXML("http://x")', phone: '012345678' }));
+  const c = x.ok(boss, 'case', { ref }).case;
+  assert.equal(c.message, '=IMPORTXML("http://x")'); assert.equal(c.phone, '012345678');
+});
+
+test('customers see only their own feedback, and nothing internal', () => {
+  const x = withTeam(), { ref } = x.ok(cust, 'submit', fb({ photos: ['data:image/jpeg;base64,' + Buffer.from([255, 216, 255, 1]).toString('base64')] }));
+  x.ok(mgr, 'addEvent', { ref, kind: 'internal', text: 'SECRET1' }); x.ok(mgr, 'addEvent', { ref, kind: 'action', text: 'SECRET2' });
+  x.ok(mgr, 'addTask', { ref, text: 'SECRET3', assignee_id: '3', due: '' }); x.ok(mgr, 'addEvent', { ref, kind: 'public', text: 'Hello there' });
+  const s = JSON.stringify([x.ok(cust, 'myCase', { ref }), x.ok(cust, 'bootstrap')]);
+  assert.ok(s.includes('Hello there')); assert.ok(!/SECRET|Manager TK|owner_id|"due"/.test(s));
+  assert.ok(!x.sent.some(m => m.chat_id === '50' && /SECRET/.test(m.text)));
+  x.no(cust2, 'myCase', { ref }, /not found/); x.no(cust2, 'photo', { ref, i: 0 }, /not found/); x.no(cust2, 'reply', { ref, text: 'x' }); x.no(cust2, 'confirm', { ref, solved: true, rating: 5 });
+  assert.match(x.ok(cust, 'photo', { ref, i: 0 }).data, /^data:image\/jpeg;base64,\/9j/);
+  ['case', 'setStatus', 'addEvent', 'assign', 'addTask', 'toggleTask', 'saveMember'].forEach(a => x.no(cust, a, { ref, kind: 'internal', text: 'x', status: 'Closed' }));
+});
+
+test('who may do what in the team; private names', () => {
+  const x = withTeam(), { ref } = x.ok(cust, 'submit', fb({ private: true, phone: '012' }));
+  assert.equal(x.ok(other, 'bootstrap').cases.length, 1); // everyone sees every case
+  for (const u of [mgr, staff, other]) { const s = JSON.stringify(x.ok(u, 'case', { ref })); assert.ok(!s.includes('Sok') && !s.includes('"012"') && !s.includes('"50"')); }
+  assert.equal(x.ok(boss, 'case', { ref }).case.name, 'Sok & Co');
+  x.ok(other, 'addEvent', { ref, kind: 'internal', text: 'We had this too' });
+  x.no(other, 'addEvent', { ref, kind: 'public', text: 'x' }); x.no(other, 'setStatus', { ref, status: 'Under Review' });
+  x.ok(staff, 'setStatus', { ref, status: 'Under Review' });
+  x.no(staff, 'setStatus', { ref, status: 'Closed', text: 'x' }, /manager/); x.no(staff, 'assign', { ref, due: '2099-01-01' }, /manager/);
+  x.ok(staff, 'assign', { ref, topic: 'Staff attitude' });
+  x.no(mgr, 'assign', { ref, owner_id: '999' }); x.no(mgr, 'assign', { ref, due: '' });
+  const d = x.ok(mgr, 'assign', { ref, owner_id: '3', due: '2099-01-01' });
+  assert.match(d.events.at(-1).text, /Responsible: Manager TK → Staff TK\nTarget date/);
+  assert.ok(x.sent.some(m => m.chat_id === '3' && /now responsible/.test(m.text)));
+});
+
+test('from submission to resolution: reopen, then confirm and rate', () => {
+  const x = withTeam(), { ref } = x.ok(cust, 'submit', fb({ lang: 'km' }));
+  x.no(cust, 'confirm', { ref, solved: true, rating: 5 }, /not waiting/);
+  x.no(mgr, 'setStatus', { ref, status: 'Resolved' }, /what was done/);
+  x.ok(mgr, 'setStatus', { ref, status: 'Resolved', text: 'Fixed' });
+  assert.match(x.sent.filter(m => m.chat_id === '50').at(-1).text, /យើងមានចម្លើយ[\s\S]*Fixed/);
+  x.pass(5);
+  x.no(cust, 'confirm', { ref, solved: false, text: '' });
+  assert.equal(x.ok(cust, 'confirm', { ref, solved: false, text: 'Still slow' }).case.status, 'In Progress');
+  let c = x.ok(boss, 'case', { ref }).case;
+  assert.equal(c.reopened, 1); assert.equal(c.resolved_at, ''); assert.ok(c.due >= x.ok(boss, 'bootstrap').today);
+  x.ok(mgr, 'setStatus', { ref, status: 'Resolved', text: 'Added a cashier' });
+  x.no(cust, 'confirm', { ref, solved: true });
+  x.ok(cust, 'confirm', { ref, solved: true, rating: 4 });
+  c = x.ok(boss, 'case', { ref }).case;
+  assert.equal(c.status, 'Closed'); assert.equal(c.rating, 4); assert.ok(c.closed_at);
+  x.no(cust, 'reply', { ref, text: 'hi' }, /closed/);
+});
+
+test('tasks and morning reminders', () => {
+  const x = withTeam(), { ref } = x.ok(cust, 'submit', fb());
+  const t = x.ok(mgr, 'addTask', { ref, text: 'Call customer', assignee_id: '3', due: '' }).tasks[0];
+  x.no(other, 'toggleTask', { id: t.id, done: true });
+  x.pass(6); x.sent.length = 0; x.B.morningReminders();
+  const to = id => x.sent.filter(m => m.chat_id === id).map(m => m.text).join();
+  assert.match(to('2'), /overdue since/); assert.match(to('3'), /Call customer/); assert.match(to('1'), /Overdue: 1/); assert.equal(to('4'), '');
+  assert.equal(x.ok(staff, 'toggleTask', { id: t.id, done: true }).tasks[0].done, true);
+});

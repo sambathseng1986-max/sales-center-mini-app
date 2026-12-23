@@ -1,0 +1,90 @@
+# Baby Outlet Feedback: Telegram Mini App
+
+Customers send feedback to Baby Outlet and follow it until it is solved. The team sees every
+case, who is responsible, what was done and what is late. It is separate from Sales Center:
+it has its own bot, its own Google Sheet and its own backend, so customers can never reach sales data.
+
+**Try it:** open the page with `?demo` at the end. It runs on sample data, and the bar at the
+top lets you view it as a customer, outlet staff, a manager, top management or the admin.
+
+## How a case moves
+
+| Status | Who moves it | What happens |
+|---|---|---|
+| New | Customer sends it | Gets a reference such as `BO-2612-0001`, a department, a responsible person and a target date. The customer and the team get a Telegram message |
+| Under Review, In Progress | Responsible outlet, department or person | The customer is told, with an optional message |
+| Resolved | Same people | A message saying what was done is required. The customer is asked if it is solved |
+| Closed | Customer confirms and gives 1 to 5 stars, or a manager closes it | If the customer says it is not solved, the case goes back to In Progress |
+
+The responsible person is chosen automatically: the outlet's manager, otherwise the manager of
+the category's department. If there is neither, the case shows under **Nobody responsible**.
+
+## Who can do what
+
+| | Customer | Outlet staff | Outlet / department manager | Management, top management, admin |
+|---|---|---|---|---|
+| See cases | Own only | All | All | All |
+| Internal comment | | Any case | Any case | Any case |
+| Status, message to customer, action taken, tasks, topic | | Own outlet, or assigned to them | Own outlet or department, or assigned to them | Any case |
+| Change responsible person, department, target date; close or reopen | | | Same as above | Any case |
+| Customer phone number | | | Same as above | Any case |
+| Name of a customer who asked to stay private | | | | Yes |
+| Approve team members | | | | Admin only |
+
+Customers never see staff names, internal comments, recorded actions, tasks or target dates.
+
+## Set up (about 30 minutes, free)
+
+1. **Create the customer bot.** In Telegram open @BotFather, send `/newbot`, choose a name such as
+   "Baby Outlet Feedback", and keep the token private. Do not reuse the sales bot.
+2. **Create the database.** Make a **new** Google Sheet, "Baby Outlet Feedback DB".
+   Extensions → Apps Script, delete what is there, paste all of `backend/Code.gs`, save.
+3. **Add the settings.** Project Settings ⚙ → Script properties → Add:
+   - `BOT_TOKEN`: the token from step 1
+   - `WEBAPP_URL`: `https://sambathseng1986-max.github.io/sales-center-mini-app/feedback/`
+4. **Run the setup.** In the editor choose `setup`, press Run and approve the permissions
+   (Sheets, Drive for photos, sending to Telegram, the daily timer). Then run `setupBot`.
+5. **Deploy.** Deploy → New deployment → Web app. Execute as: *Me*. Who has access: *Anyone*.
+   Copy the URL ending in `/exec`.
+6. **Connect.** Put that URL in `config.js` as `API_URL`, and the bot link (`https://t.me/your_bot`) as `BOT_URL`.
+7. **Become the admin, before sharing the bot.** Open the bot, tap Feedback, scroll down and tap
+   **I work at Baby Outlet**. The first person to do this becomes the admin.
+8. **Add the team.** Colleagues do the same. You get a message, then approve them in the **Team** tab.
+9. **Management group (optional).** Add the bot to the group and save the group's chat id as the
+   `REPORT_CHAT_ID` script property. New cases, reopened cases and the 8 AM summary go there.
+   Without it they go to each management member directly.
+
+When `Code.gs` changes later: paste it again, then Deploy → Manage deployments → ✏️ → New version.
+
+## Change the lists
+
+Edit these tabs in the Google Sheet; the app picks the changes up on the next open.
+
+- **Outlets**: name, Khmer name (optional), active
+- **Categories**: name, Khmer name, department that handles it, target days, active
+- **Lists**: departments and problem topics (topics feed "Recurring problems")
+
+Don't rename the tabs or the header row. Renaming an outlet or category does not rename it on old cases.
+
+## QR code for each outlet
+
+In @BotFather set the bot's **Main Mini App** to the same address as `WEBAPP_URL`. Then
+`https://t.me/your_bot?startapp=toul-kork` opens the form with Toul Kork already chosen. The last
+part is the outlet name in small letters with `-` instead of spaces and dots. Turn the link into a QR code
+for the cashier desk.
+
+## Limits and privacy
+
+- Photos are stored in a private folder in your Google Drive and shown only to the team and that customer.
+- A customer can send 10 submissions a day, with up to 4 photos each.
+- A free Google account allows 30 requests at the same moment and 20,000 Telegram messages a day
+  ([Google's limits](https://developers.google.com/apps-script/guides/services/quotas)).
+
+## Files
+
+```
+index.html  styles.css  app.js  config.js   the Mini App
+backend/Code.gs                             the backend (Google Apps Script)
+demo/                                       sample data; runs the real backend code in the browser
+tests/                                      node --test feedback/tests/backend.test.js
+```

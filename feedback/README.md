@@ -1,7 +1,6 @@
 # Baby Outlet Feedback: Telegram Mini App
 
-Customers send feedback to Baby Outlet and follow it until it is solved. The team sees every
-case, who is responsible, what was done and what is late. It is separate from Sales Center:
+Customers send feedback to Baby Outlet and follow it until it is solved. The team sees who is responsible, what was done and what is late. It is separate from Sales Center:
 it has its own bot, its own Google Sheet and its own backend, so customers can never reach sales data.
 
 **Try it:** open the page with `?demo` at the end. It runs on sample data, and the bar at the
@@ -37,13 +36,16 @@ the category's department. If there is neither, the case shows under **Nobody re
 
 | | Customer | Outlet staff | Outlet / department manager | Management, top management, admin |
 |---|---|---|---|---|
-| See cases | Own only | All | All | All |
-| Internal comment | | Any case | Any case | Any case |
-| Status, message to customer, action taken, tasks, topic | | Own outlet, or assigned to them | Own outlet or department, or assigned to them | Any case |
+| See feedback | Own only | Own outlet only | Outlet manager: own outlet only. Department manager: all | All |
+| Internal comment | | Own outlet | Any case they can see | Any case |
+| Status, message to customer, action taken, tasks, topic | | Own outlet | Own outlet or department, or assigned to them | Any case |
 | Change responsible person, department, target date; close or reopen | | | Same as above | Any case |
 | Customer phone number, @username and Telegram ID | | | Same as above, unless the customer asked to stay private | Any case |
 | Name of a customer who asked to stay private | | | | Yes |
 | Approve team members | | | | Admin only |
+
+Feedback that is not about one outlet is shown only to department managers and above. Telegram messages and the
+Monitor screen follow the same rule. A case or task cannot be given to someone from another outlet.
 
 Customers never see staff names, status notes, internal comments, recorded actions, tasks or target dates.
 

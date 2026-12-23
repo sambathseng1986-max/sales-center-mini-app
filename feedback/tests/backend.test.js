@@ -100,11 +100,10 @@ test('customers see only their own feedback, and nothing internal', () => {
 test('who may do what in the team; private names', () => {
   const x = withTeam(); x.ok(cust, 'hello', { contact: x.contact(cust, '85512999') });
   const { ref } = x.ok(cust, 'submit', fb({ private: true }));
-  assert.equal(x.ok(other, 'bootstrap').cases.length, 1); // everyone sees every case
-  for (const u of [mgr, staff, other]) { const s = JSON.stringify(x.ok(u, 'case', { ref })); assert.ok(!s.includes('Sok') && !s.includes('85512999') && !s.includes('"50"')); }
+  for (const u of [mgr, staff]) { const s = JSON.stringify(x.ok(u, 'case', { ref })); assert.ok(!s.includes('Sok') && !s.includes('85512999') && !s.includes('"50"')); }
   assert.equal(x.ok(boss, 'case', { ref }).case.name, 'Sok & Co');
-  x.ok(other, 'addEvent', { ref, kind: 'internal', text: 'We had this too' });
-  x.no(other, 'addEvent', { ref, kind: 'public', text: 'x' }); x.no(other, 'setStatus', { ref, status: 'Under Review' });
+  x.ok(buyer, 'addEvent', { ref, kind: 'internal', text: 'We had this too' }); // sees it, but it is not their department
+  x.no(buyer, 'addEvent', { ref, kind: 'public', text: 'x' }, /responsible/); x.no(buyer, 'setStatus', { ref, status: 'Under Review' }, /responsible/);
   x.ok(staff, 'setStatus', { ref, status: 'Under Review' });
   x.no(staff, 'setStatus', { ref, status: 'Closed', text: 'x' }, /manager/); x.no(staff, 'assign', { ref, due: '2099-01-01' }, /manager/);
   x.ok(staff, 'assign', { ref, topic: 'Staff attitude' });
@@ -192,4 +191,23 @@ test('customers are not disturbed: one thank-you, then only what the team choose
   x.B.morningReminders(); assert.equal(got(), 1);
   const s = JSON.stringify(x.ok(cust, 'myCase', { ref })); assert.ok(s.includes('Closed') && !s.includes('TEAMNOTE'));
   assert.ok(JSON.stringify(x.ok(mgr, 'case', { ref })).includes('TEAMNOTE'));
+});
+
+test('outlet managers and staff see only their own outlet; everyone above sees all', () => {
+  const x = withTeam(), mk = o => x.ok(cust, 'submit', fb(Object.assign({ photos: ['data:image/jpeg;base64,' + Buffer.from([255, 216, 255, 1]).toString('base64')] }, o))).ref;
+  const tk = mk({}), sr = mk({ outlet: 'Siem Reap' }), none = mk({ outlet: '' }), refs = u => x.ok(u, 'bootstrap').cases.map(c => c.ref).sort();
+  assert.deepEqual(refs(mgr), [tk]); assert.deepEqual(refs(staff), [tk]); assert.deepEqual(refs(other), [sr]);
+  assert.deepEqual(refs(buyer), [tk, sr, none]); assert.deepEqual(refs(boss), [tk, sr, none]);
+  for (const role of ['management', 'top_management']) { x.ok(boss, 'saveMember', { id: '5', role, active: true }); assert.equal(refs(buyer).length, 3); }
+  const taskSr = x.ok(boss, 'addTask', { ref: sr, text: 'Check', assignee_id: '4', due: '' }).tasks[0].id;
+  for (const ref of [sr, none]) for (const [a, d] of [['case'], ['photo', { i: 0 }], ['addEvent', { kind: 'internal', text: 'x' }], ['addEvent', { kind: 'public', text: 'x' }], ['setStatus', { status: 'Under Review' }], ['assign', { priority: 'Low' }], ['addTask', { text: 'x', assignee_id: '2' }]])
+    x.no(mgr, a, Object.assign({ ref }, d), /not found/);
+  x.no(mgr, 'toggleTask', { id: taskSr, done: true }, /not found/); assert.equal(x.ok(mgr, 'bootstrap').tasks.length, 0);
+  x.no(boss, 'assign', { ref: sr, owner_id: '2' }, /another outlet/); x.no(boss, 'addTask', { ref: sr, text: 'x', assignee_id: '3' }, /another outlet/);
+  // moved to another outlet: loses the old cases and gets no more messages about them
+  x.ok(boss, 'saveMember', { id: '2', role: 'outlet_manager', outlet: 'Siem Reap', active: true }); x.sent.length = 0;
+  assert.deepEqual(refs(mgr), [sr]); x.ok(cust, 'reply', { ref: tk, text: 'Hello?' }); x.pass(6); x.B.morningReminders();
+  assert.ok(!x.sent.some(m => m.chat_id === '2')); assert.ok(x.sent.some(m => m.chat_id === '1' && m.text.includes('Hello?')));
+  // a team member's own feedback about another outlet stays readable to them as a customer
+  const own = x.ok(staff, 'submit', fb({ outlet: 'Online' })).ref; x.ok(staff, 'myCase', { ref: own }); x.no(staff, 'case', { ref: own }, /not found/);
 });

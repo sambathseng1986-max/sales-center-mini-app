@@ -169,13 +169,18 @@ const isTeam = me => me.role !== 'customer';
 const isTop = me => TOP.includes(me.role);
 function needTeam(me) { if (!isTeam(me)) throw new Error('Only the Baby Outlet team can do this.'); }
 
-/* Every team member sees every case. canWork: may move the case forward.
-   canManage: may also change who is responsible and the target date. */
+/* canSee: outlet managers and staff see only their own outlet's feedback; department managers,
+   management, top management and admins see everything. Feedback without an outlet is not shown to outlets.
+   canWork: may move the case forward. canManage: may also change who is responsible and the target date. */
+const OUTLET_ROLES = ['staff', 'outlet_manager'];
+function canSee(me, c) {
+  return OUTLET_ROLES.includes(me.role) ? !!me.outlet && me.outlet === c.outlet : ROLES.includes(me.role);
+}
 function canWork(me, c) {
-  return isTop(me) || c.owner_id === me.id || (!!me.outlet && me.outlet === c.outlet) || (!!me.department && me.department === c.department);
+  return canSee(me, c) && (isTop(me) || c.owner_id === me.id || OUTLET_ROLES.includes(me.role) || (!!me.department && me.department === c.department));
 }
 function canManage(me, c) {
-  return isTop(me) || (me.role === 'outlet_manager' && (me.outlet === c.outlet || c.owner_id === me.id)) || (me.role === 'dept_manager' && (me.department === c.department || c.owner_id === me.id));
+  return isTop(me) || (me.role === 'outlet_manager' && canSee(me, c)) || (me.role === 'dept_manager' && (me.department === c.department || c.owner_id === me.id));
 }
 
 /* ---------------- sheet helpers ---------------- */
@@ -252,8 +257,9 @@ function bootstrap(me) {
   if (isTeam(me)) {
     const members = team(), cutoff = new Date(now().getTime() - 400 * 86400000).toISOString();
     res.departments = departments(); res.topics = topics();
-    res.cases = all.filter(c => c.at >= cutoff || c.status !== 'Closed').reverse().map(c => forTeam(me, c));
-    res.tasks = rowsOf('Tasks').filter(t => !t.done_at || t.done_at >= cutoff).map(taskOut);
+    const seen = all.filter(c => canSee(me, c)), refs = new Set(seen.map(c => c.ref));
+    res.cases = seen.filter(c => c.at >= cutoff || c.status !== 'Closed').reverse().map(c => forTeam(me, c));
+    res.tasks = rowsOf('Tasks').filter(t => refs.has(String(t.ref)) && (!t.done_at || t.done_at >= cutoff)).map(taskOut);
     res.team = members.filter(m => m.active).map(m => ({ id: m.id, name: m.name, role: m.role, outlet: m.outlet, department: m.department }));
     if (me.role === 'admin') res.members = members.map(memberOut);
   }
@@ -262,8 +268,15 @@ function bootstrap(me) {
 const memberOut = m => ({ id: m.id, name: m.name, role: m.role, outlet: m.outlet, department: m.department, active: m.active });
 const taskOut = t => ({ id: String(t.id), ref: String(t.ref), text: String(t.text), assignee_id: String(t.assignee_id), due: String(t.due || '').slice(0, 10), done: !!t.done_at, by: String(t.by) });
 
-function detail(me, ref) {
+/** A case this team member may see. Others get the same answer as for a number that does not exist. */
+function seenCase(me, ref) {
+  needTeam(me);
   const c = findCase(ref);
+  if (!canSee(me, c)) throw new Error('Feedback not found.');
+  return c;
+}
+function detail(me, ref) {
+  const c = seenCase(me, ref);
   return {
     case: forTeam(me, c),
     events: rowsOf('Events').filter(e => String(e.ref) === c.ref).map(e => ({
@@ -272,7 +285,7 @@ function detail(me, ref) {
     tasks: rowsOf('Tasks').filter(t => String(t.ref) === c.ref).map(taskOut)
   };
 }
-function teamCaseDetail(me, r) { needTeam(me); return detail(me, r.ref); }
+function teamCaseDetail(me, r) { return detail(me, r.ref); }
 function ownCase(me, ref) {
   const c = findCase(ref);
   if (c.customer_id !== me.id) throw new Error('Feedback not found.');
@@ -280,7 +293,7 @@ function ownCase(me, ref) {
 }
 function myCase(me, r) { return { case: forCustomer(ownCase(me, r.ref), rowsOf('Events')) }; }
 function photo(me, r) {
-  const c = isTeam(me) ? findCase(r.ref) : ownCase(me, r.ref);
+  const c = isTeam(me) && findCase(r.ref).customer_id !== me.id ? seenCase(me, r.ref) : ownCase(me, r.ref);
   const id = photoIds(c)[Number(r.i)];
   if (!id) throw new Error('Photo not found.');
   return { data: 'data:image/jpeg;base64,' + Utilities.base64Encode(DriveApp.getFileById(id).getBlob().getBytes()) };
@@ -405,8 +418,7 @@ function joinTeam(me, r) {
 
 /* ---------------- team actions ---------------- */
 function workable(me, ref) {
-  needTeam(me);
-  const c = findCase(ref);
+  const c = seenCase(me, ref);
   if (!canWork(me, c)) throw new Error('Only the responsible outlet, department or person can do this. You can still add an internal comment.');
   return c;
 }
@@ -433,7 +445,7 @@ function addEvent(me, r) {
   const text = clip(r.text, 2000);
   if (!text) throw new Error('Write something first.');
   let c;
-  if (r.kind === 'internal') { needTeam(me); c = findCase(r.ref); } // every colleague may comment
+  if (r.kind === 'internal') c = seenCase(me, r.ref); // everyone who sees the case may comment
   else if (r.kind === 'public' || r.kind === 'action') c = workable(me, r.ref);
   else throw new Error('Unknown update type.');
   addEv(c.ref, r.kind, text, me);
@@ -457,6 +469,7 @@ function assign(me, r) {
     if (!canManage(me, c)) throw new Error('Only a manager can change who is responsible or the target date.');
     if (r.department && !has(departments(), r.department)) throw new Error('Choose a department from the list.');
     if (r.owner_id && !members.some(m => m.id === r.owner_id && m.active)) throw new Error('Choose an active team member.');
+    if (r.owner_id && r.owner_id !== c.owner_id && !canSee(members.find(m => m.id === r.owner_id), c)) throw new Error('This person works at another outlet and cannot see this feedback.');
     if (r.due !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(r.due)) throw new Error('Every case needs a target date.');
     set('department', r.department, 'Department', plain);
     set('owner_id', r.owner_id, 'Responsible', nameOf);
@@ -474,6 +487,7 @@ function addTask(me, r) {
   if (!text) throw new Error('Describe the task.');
   const who = team().find(m => m.id === String(r.assignee_id) && m.active);
   if (!who) throw new Error('Choose who does the task.');
+  if (!canSee(who, c)) throw new Error('This person works at another outlet and cannot see this feedback.');
   const due = /^\d{4}-\d{2}-\d{2}$/.test(r.due) ? r.due : c.due;
   append('Tasks', { id: Utilities.getUuid(), ref: c.ref, at: stamp(), text, assignee_id: who.id, due, done_at: '', by: me.name });
   addEv(c.ref, 'task', `Task for ${who.name}: ${text}`, me);
@@ -485,7 +499,7 @@ function toggleTask(me, r) {
   needTeam(me);
   const t = rowsOf('Tasks').find(x => String(x.id) === String(r.id));
   if (!t) throw new Error('Task not found.');
-  const c = findCase(t.ref);
+  const c = seenCase(me, t.ref);
   if (String(t.assignee_id) !== me.id && !canWork(me, c)) throw new Error('This task belongs to someone else.');
   t.assignee_id = String(t.assignee_id); t.done_at = r.done ? stamp() : '';
   saveRow('Tasks', t);
@@ -560,7 +574,7 @@ function fill(key, lang, vars) {
   return TEAM_MSG[key][lang].replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m)).trim();
 }
 function say(member, key, vars, ref) { send(member.id, fill(key, member.lang, vars), ref, TEAM_MSG.open[member.lang]); }
-function sayTo(id, key, vars, ref) { const m = team().find(x => x.id === id); if (m) say(m, key, vars, ref); }
+function sayTo(id, key, vars, ref) { const m = team().find(x => x.id === id); if (m && (!ref || (m.active && canSee(m, findCase(ref))))) say(m, key, vars, ref); }
 function sayGroup(key, vars) { if (prop('REPORT_CHAT_ID')) send(prop('REPORT_CHAT_ID'), fill(key, langOf(prop('GROUP_LANG')), vars)); }
 /* Customers get only two kinds of message: one thank-you with their reference number, and what the team chooses to send. */
 function tellCustomer(c, msg, text) {
@@ -568,7 +582,8 @@ function tellCustomer(c, msg, text) {
   send(c.customer_id, `${msg[lang]}\n${c.ref}${text ? '\n\n' + text : ''}`, c.ref, MSG.open[lang]);
 }
 function tellResponsible(c, key, vars) {
-  team().filter(m => m.active && (c.owner_id ? m.id === c.owner_id : (m.role === 'dept_manager' && m.department === c.department) || TOP.includes(m.role)))
+  const members = team().filter(m => m.active && canSee(m, c)), owner = members.find(m => m.id === c.owner_id);
+  (owner ? [owner] : members.filter(m => (m.role === 'dept_manager' && m.department === c.department) || TOP.includes(m.role)))
     .forEach(m => say(m, key, Object.assign({ ref: c.ref }, vars), c.ref));
 }
 /** Queues a message. With a ref it gets a button that opens that case (private chats only). */
@@ -593,17 +608,18 @@ function tg(method, payload) {
 function morningReminders() {
   outbox = []; names = null;
   const today = dayPlus(0), members = team().filter(m => m.active);
-  const open = cases().filter(c => !['Resolved', 'Closed'].includes(c.status)), late = open.filter(c => c.due && c.due < today);
+  const every = cases(), open = every.filter(c => !['Resolved', 'Closed'].includes(c.status)), late = open.filter(c => c.due && c.due < today);
   const tasks = rowsOf('Tasks').filter(t => !t.done_at).map(taskOut);
   members.forEach(m => {
-    const mine = open.filter(c => c.owner_id === m.id && c.due <= today), todo = tasks.filter(t => t.assignee_id === m.id && t.due <= today);
+    const mine = open.filter(c => c.owner_id === m.id && c.due <= today && canSee(m, c));
+    const todo = tasks.filter(t => t.assignee_id === m.id && t.due <= today && every.some(c => c.ref === t.ref && canSee(m, c)));
     if (!mine.length && !todo.length) return;
     send(m.id, [fill('today', m.lang, {})]
       .concat(mine.slice(0, 15).map(c => fill(c.due < today ? 'lateLine' : 'dueLine', m.lang, c)))
       .concat(todo.slice(0, 15).map(t => fill('taskLine', m.lang, { ref: t.ref, text: clip(t.text, 80) }))).join('\n'));
   });
   const recent = new Date(now().getTime() - 86400000).toISOString();
-  const totals = { day: today, fresh: cases().filter(c => c.at > recent).length, open: open.length, late: late.length, nobody: open.filter(c => !c.owner_id).length };
+  const totals = { day: today, fresh: every.filter(c => c.at > recent).length, open: open.length, late: late.length, nobody: open.filter(c => !c.owner_id).length };
   const summary = lang => [fill('summary', lang, totals)].concat(late.length ? [''].concat(late.slice(0, 10).map(c => fill('lateLine', lang, c))) : []).join('\n');
   if (prop('REPORT_CHAT_ID')) send(prop('REPORT_CHAT_ID'), summary(langOf(prop('GROUP_LANG'))));
   else members.filter(m => TOP.includes(m.role)).forEach(m => send(m.id, summary(m.lang)));

@@ -94,7 +94,7 @@ function render() {
   if (!S.d) return;
   const teamOk = S.d.me.role !== 'customer', tm = isTeam();
   document.documentElement.lang = lang === 'zh' ? 'zh-Hans' : lang;
-  const tabs = tm ? [['cases', t('Cases')], ['work', t('My work')], ['monitor', t('Monitor')]].concat(S.d.me.role === 'admin' ? [['people', t('Team')]] : []) : [['new', T.tabNew, 'share'], ['mine', T.tabMine, 'mine']];
+  const tabs = tm ? [['cases', t('Cases')], ['work', t('My work')], ['monitor', t('Monitor')]].concat(S.d.members ? [['people', t('Team')]] : []) : [['new', T.tabNew, 'share'], ['mine', T.tabMine, 'mine']];
   if (!tabs.some(t => t[0] === S.tab)) S.tab = tabs[0][0];
   $('#top').innerHTML = `<div><b>${tm ? t('Customer feedback') : 'Baby Outlet'}</b>${teamOk ? `<button data-a="side">${t(tm ? 'Customer view' : 'Team view')}</button>` : ''}<select id="lang" aria-label="${t('Language')}">${Object.entries(LANGS).map(([k, l]) => opt(k, l, lang)).join('')}</select></div>`;
   $('#tabs').innerHTML = tabs.map(([id, label, ic]) => `<button data-a="tab" data-v="${id}"${S.tab === id ? ' aria-current="page"' : ''}>${icon(ic || id)}${esc(label)}</button>`).join('');
@@ -117,7 +117,7 @@ function vNew() {
     <button class="btn" type="submit">${T.send}</button>
     <p class="hint center" style="margin-top:12px">${T.contactNote}</p>
   </form>
-  ${S.d.me.role !== 'customer' ? '' : `<p class="center">${S.d.me.pending ? `<span class="hint">${T.waiting}</span>` : `<button class="link" data-a="join">${T.join}</button>`}</p>`}`;
+  ${S.d.me.role !== 'customer' ? '' : `<p class="center">${S.d.me.pending ? `<span class="hint">${T.waiting}</span>` : `<button class="link" data-a="join">${T.join}</button>`}</p>${S.joining && !S.d.me.pending ? `<form class="card" data-form="join"><label class="f"><span>${T.joinWhere}</span><select id="j-outlet" name="outlet"><option value="?" selected disabled>${T.pick}</option>${opt('', T.joinOffice)}${S.d.outlets.map(o => opt(o.name, outletName(o.name))).join('')}</select></label><button class="btn" type="submit">${T.joinSend}</button></form>` : ''}`}`;
 }
 const has69 = () => !!(TG.isVersionAtLeast && TG.isVersionAtLeast('6.9'));
 /** Telegram gives the ID, name and username by itself. The phone number needs one tap on its own
@@ -306,10 +306,10 @@ function vMonitor() {
 function vPeople() {
   const m = S.d.members.slice().sort((a, b) => a.active - b.active);
   return `<p class="hint" style="margin-bottom:12px">${t('Colleagues open the bot, tap Feedback, then "{j}" at the bottom. They appear here for you to approve.', { j: T.join })}</p><div class="list">${m.map(p => `<form class="card" data-form="member" data-id="${esc(p.id)}" style="margin:0"><h2>${esc(p.name)} ${p.active ? '' : `<span class="tag ${p.role ? '' : 's0'}">${t(p.role ? 'Switched off' : 'New request')}</span>`}</h2>
-    <label class="f"><span>${t('Role')}</span><select id="r-${esc(p.id)}" name="role">${opt('', t('Choose a role'), p.role)}${Object.entries(ROLE).map(([k, l]) => opt(k, t(l), p.role)).join('')}</select></label>
+    ${S.d.me.role !== 'admin' ? '' : `<label class="f"><span>${t('Role')}</span><select id="r-${esc(p.id)}" name="role">${opt('', t('Choose a role'), p.role)}${Object.entries(ROLE).map(([k, l]) => opt(k, t(l), p.role)).join('')}</select></label>
     <div class="two"><label class="f"><span>${t('Outlet')}<small>${t('Staff and outlet managers')}</small></span><select id="o-${esc(p.id)}" name="outlet">${opt('', t('None'), p.outlet)}${opts(S.d.outlets, p.outlet)}</select></label>
-    <label class="f"><span>${t('Department')}<small>${t('Department managers')}</small></span><select id="d-${esc(p.id)}" name="department">${opt('', t('None'), p.department)}${opts(S.d.departments, p.department)}</select></label></div>
-    <label class="check"><input type="checkbox" id="x-${esc(p.id)}" name="active"${p.active || !p.role ? ' checked' : ''}><span>${t('Has access')}</span></label><button class="btn ghost" type="submit">${t('Save')}</button></form>`).join('')}</div>`;
+    <label class="f"><span>${t('Department')}<small>${t('Department managers')}</small></span><select id="d-${esc(p.id)}" name="department">${opt('', t('None'), p.department)}${opts(S.d.departments, p.department)}</select></label></div>`}
+    <label class="check"><input type="checkbox" id="x-${esc(p.id)}" name="active"${p.active || !p.role ? ' checked' : ''}><span>${t('Has access')}</span></label><button class="btn ghost" type="submit">${t('Save')}</button></form>`).join('') || `<p class="empty">${t('No staff yet.')}</p>`}</div>`;
 }
 
 /* ---------- clicks, typing, forms ---------- */
@@ -330,7 +330,7 @@ const ACT = {
   drill: v => { S.filter = v; S.fOutlet = S.mOutlet; S.q = ''; S.limit = 40; S.tab = 'cases'; render(); scrollTo(0, 0); },
   outletDrill: v => { S.filter = 'Pending'; S.fOutlet = v; S.q = ''; S.tab = 'cases'; render(); scrollTo(0, 0); },
   topic: v => { S.filter = 'All'; S.fOutlet = S.mOutlet; S.q = v; S.tab = 'cases'; render(); scrollTo(0, 0); },
-  join: (v, b) => run(b, async () => { const r = await api('joinTeam', { lang }); await load(); toast(r.role === 'admin' ? t('You are now the admin.') : T.joined); S.tab = ''; render(); })
+  join: () => { S.joining = !S.joining; render(); const f = $('[data-form=join]'); if (f) f.scrollIntoView({ block: 'center' }); }
 };
 document.addEventListener('click', e => {
   if (e.target.closest('#viewer')) { $('#viewer').hidden = true; return; }
@@ -374,7 +374,12 @@ const FORMS = {
   assign: async f => { const d = { ref: S.open.case.ref }; ['owner_id', 'department', 'due', 'topic', 'priority'].forEach(k => { const el = f.elements[k]; if (el && !el.disabled) d[k] = el.value; }); took(await api('assign', d)); toast(t('Saved')); },
   task: async f => { const r = await api('addTask', { ref: S.open.case.ref, text: S.draft.taskText, assignee_id: f.elements.assignee_id.value, due: f.elements.due.value }); S.draft.taskText = ''; took(r); toast(t('Task added')); },
   event: async () => { const r = await api('addEvent', { ref: S.open.case.ref, kind: S.draft.kind, text: S.draft.eventText }); S.draft.eventText = ''; took(r); toast(t(S.draft.kind === 'public' ? 'Sent to the customer' : 'Saved')); },
-  member: async f => { const r = await api('saveMember', { id: f.dataset.id, role: f.elements.role.value, outlet: f.elements.outlet.value, department: f.elements.department.value, active: f.elements.active.checked }); await load(); S.d.members = r.members; render(); toast(t('Saved')); }
+  join: async f => {
+    const outlet = f.elements.outlet.value;
+    if (outlet === '?') throw new Error(T.joinWhere);
+    const r = await api('joinTeam', { lang, outlet }); await load(); S.joining = false; toast(r.role === 'admin' ? t('You are now the admin.') : T.joined); S.tab = ''; render();
+  },
+  member: async f => { const r = await api('saveMember', Object.assign({ id: f.dataset.id, active: f.elements.active.checked }, ...['role', 'outlet', 'department'].map(k => (f.elements[k] ? { [k]: f.elements[k].value } : {})))); await load(); S.d.members = r.members; render(); toast(t('Saved')); }
 };
 document.addEventListener('submit', e => { e.preventDefault(); const f = e.target, b = f.querySelector('[type=submit]'); run(b, () => FORMS[f.dataset.form](f, b)); });
 

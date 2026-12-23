@@ -211,3 +211,20 @@ test('outlet managers and staff see only their own outlet; everyone above sees a
   // a team member's own feedback about another outlet stays readable to them as a customer
   const own = x.ok(staff, 'submit', fb({ outlet: 'Online' })).ref; x.ok(staff, 'myCase', { ref: own }); x.no(staff, 'case', { ref: own }, /not found/);
 });
+
+test('outlet manager: full rights in their outlet, including their staff, and nothing outside it', () => {
+  const x = withTeam(), { ref } = x.ok(cust, 'submit', fb()), nu = U(70, 'New TK'), sr = U(71, 'New SR'), office = U(72, 'Office');
+  x.ok(mgr, 'assign', { ref, owner_id: '3', due: '2099-01-01', department: 'Operations', topic: 'Staff attitude', priority: 'Low' });
+  x.ok(mgr, 'addTask', { ref, text: 'x', assignee_id: '3', due: '' });
+  for (const kind of ['internal', 'action', 'public']) x.ok(mgr, 'addEvent', { ref, kind, text: 'x' });
+  for (const status of ['Under Review', 'In Progress', 'Resolved', 'Closed', 'In Progress']) x.ok(mgr, 'setStatus', { ref, status, text: 'x' });
+  x.sent.length = 0; x.ok(nu, 'joinTeam', { outlet: 'Toul Kork' }); x.ok(sr, 'joinTeam', { outlet: 'Siem Reap' }); x.ok(office, 'joinTeam', { outlet: '' });
+  assert.equal(x.sent.filter(m => m.chat_id === '2').length, 1); assert.equal(x.sent.filter(m => m.chat_id === '1').length, 3);
+  assert.deepEqual(x.ok(mgr, 'bootstrap').members.map(m => m.id).sort(), ['3', '70']);
+  assert.equal(x.ok(staff, 'bootstrap').members, undefined); assert.equal(x.ok(nu, 'bootstrap').cases, undefined);
+  x.ok(mgr, 'saveMember', { id: '70', role: 'admin', outlet: 'Siem Reap', active: true }); // cannot hand out more than staff of this outlet
+  const me = x.ok(nu, 'bootstrap').me; assert.equal(me.role, 'staff'); assert.equal(me.outlet, 'Toul Kork');
+  for (const id of ['1', '2', '4', '5', '71', '72']) x.no(mgr, 'saveMember', { id, active: false }, /not found/);
+  x.no(staff, 'saveMember', { id: '70', active: false }, /outlet manager/);
+  x.ok(mgr, 'saveMember', { id: '3', active: false }); assert.equal(x.ok(staff, 'bootstrap').me.role, 'customer');
+});

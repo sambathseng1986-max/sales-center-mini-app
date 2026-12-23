@@ -42,7 +42,7 @@ the category's department. If there is neither, the case shows under **Nobody re
 | Change responsible person, department, target date; close or reopen | | | Same as above | Any case |
 | Customer phone number, @username and Telegram ID | | | Same as above, unless the customer asked to stay private | Any case |
 | Name of a customer who asked to stay private | | | | Yes |
-| Approve team members | | | | Admin only |
+| Approve, switch off and switch on people | | | Outlet manager: staff of own outlet | Admin only: everyone |
 
 Feedback that is not about one outlet is shown only to department managers and above. Telegram messages and the
 Monitor screen follow the same rule. A case or task cannot be given to someone from another outlet.
@@ -71,8 +71,9 @@ no, the app still works and asks once more after they send feedback. The number 
    Copy the URL ending in `/exec`.
 6. **Connect.** Put that URL in `config.js` as `API_URL`, and the bot link (`https://t.me/your_bot`) as `BOT_URL`.
 7. **Become the admin, before sharing the bot.** Open the bot, tap Feedback, scroll down and tap
-   **ខ្ញុំធ្វើការនៅ Baby Outlet** (I work at Baby Outlet). The first person to do this becomes the admin.
-8. **Add the team.** Colleagues do the same. You get a message, then approve them in the **ក្រុម** (Team) tab.
+   **ខ្ញុំធ្វើការនៅ Baby Outlet** (I work at Baby Outlet). Choose **Office** and send. The first person to do this becomes the admin.
+8. **Add the team.** Colleagues do the same and choose their outlet. Approve the outlet managers first, in the **ក្រុម** (Team) tab.
+   After that each outlet manager gets the requests from their own outlet and approves their staff themselves.
 9. **Management group (optional).** Add the bot to the group and save the group's chat id as the
    `REPORT_CHAT_ID` script property. New cases, reopened cases and the 8 AM summary go there.
    Without it they go to each management member directly.

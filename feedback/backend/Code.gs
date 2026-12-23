@@ -261,9 +261,13 @@ function bootstrap(me) {
     res.cases = seen.filter(c => c.at >= cutoff || c.status !== 'Closed').reverse().map(c => forTeam(me, c));
     res.tasks = rowsOf('Tasks').filter(t => refs.has(String(t.ref)) && (!t.done_at || t.done_at >= cutoff)).map(taskOut);
     res.team = members.filter(m => m.active).map(m => ({ id: m.id, name: m.name, role: m.role, outlet: m.outlet, department: m.department }));
-    if (me.role === 'admin') res.members = members.map(memberOut);
+    if (me.role === 'admin' || me.role === 'outlet_manager') res.members = members.filter(m => managesMember(me, m)).map(memberOut);
   }
   return res;
+}
+/** The admin manages everyone. An outlet manager manages the staff, and new requests, of their own outlet. */
+function managesMember(me, m) {
+  return me.role === 'admin' || (me.role === 'outlet_manager' && !!me.outlet && m.outlet === me.outlet && ['', 'staff'].includes(m.role));
 }
 const memberOut = m => ({ id: m.id, name: m.name, role: m.role, outlet: m.outlet, department: m.department, active: m.active });
 const taskOut = t => ({ id: String(t.id), ref: String(t.ref), text: String(t.text), assignee_id: String(t.assignee_id), due: String(t.due || '').slice(0, 10), done: !!t.done_at, by: String(t.by) });
@@ -402,17 +406,17 @@ function confirm(me, r) {
   c.updated_at = stamp(); saveRow('Cases', c);
   return myCase(me, r);
 }
-/** A colleague asks for team access. The very first one becomes the admin. */
+/** A colleague asks for team access and says which outlet they work at (empty for the office). The very first one becomes the admin. */
 function joinTeam(me, r) {
   const all = team(), have = all.find(m => m.id === me.id);
   if (have && have.active) return { role: have.role };
   const first = !all.some(m => m.active && m.role === 'admin');
   const label = me.name + (me.username ? ' (@' + me.username + ')' : '');
-  const row = { telegram_id: me.id, name: first ? me.name : label, role: first ? 'admin' : '', outlet: '', department: '', active: first, added_at: stamp(), lang: langOf(r.lang) };
+  const row = { telegram_id: me.id, name: first ? me.name : label, role: first ? 'admin' : '', outlet: first || !outlets().some(o => o.name === r.outlet) ? '' : r.outlet, department: '', active: first, added_at: stamp(), lang: langOf(r.lang) };
   if (have) { if (first) saveRow('Team', Object.assign({ _row: have._row }, row)); }
   else append('Team', row);
   log(me, 'joinTeam', first ? 'first admin' : 'requested');
-  if (!first && !have) all.filter(m => m.active && m.role === 'admin').forEach(a => say(a, 'join', { who: label }));
+  if (!first && !have) all.filter(m => m.active && (m.role === 'admin' || (m.role === 'outlet_manager' && m.outlet === row.outlet))).forEach(a => say(a, 'join', { who: label, outlet: row.outlet }));
   return { role: first ? 'admin' : 'customer', pending: !first };
 }
 
@@ -508,9 +512,11 @@ function toggleTask(me, r) {
   return detail(me, c.ref);
 }
 function saveMember(me, r) {
-  if (me.role !== 'admin') throw new Error('Only the admin can manage the team.');
-  const m = rowsOf('Team').find(x => String(x.telegram_id).trim() === String(r.id));
-  if (!m) throw new Error('Person not found.');
+  const found = team().find(x => x.id === String(r.id));
+  if (!['admin', 'outlet_manager'].includes(me.role)) throw new Error('Only the admin or the outlet manager can manage the team.');
+  if (!found || !managesMember(me, found)) throw new Error('Person not found.');
+  if (me.role === 'outlet_manager') r = { id: r.id, active: r.active, role: 'staff', outlet: me.outlet }; // never more than staff of this outlet
+  const m = rowsOf('Team').find(x => x._row === found._row);
   const role = ROLES.includes(r.role) ? r.role : '', active = !!(r.active && role), was = isOn(m.active) && ROLES.includes(String(m.role));
   if (String(r.id) === me.id && (role !== 'admin' || !active)) throw new Error('You cannot remove your own admin role.');
   if (active && ['staff', 'outlet_manager'].includes(role) && !r.outlet) throw new Error('Choose the outlet for this person.');
@@ -521,7 +527,7 @@ function saveMember(me, r) {
   saveRow('Team', m);
   log(me, 'saveMember', r.id + ' ' + role + ' ' + (active ? 'active' : 'inactive'));
   if (active && !was) sayTo(m.telegram_id, 'access', {});
-  return { members: team().map(memberOut) };
+  return { members: team().filter(x => managesMember(me, x)).map(memberOut) };
 }
 
 /** Remembers the chosen language, so Telegram messages come in it too. */
@@ -548,7 +554,7 @@ const TEAM_MSG = {
   replied: { km: '💬 {ref}៖ អតិថិជនបានឆ្លើយតប\n\n{text}', en: '💬 {ref}: the customer replied\n\n{text}', zh: '💬 {ref}：客户已回复\n\n{text}' },
   confirmed: { km: '✅ {ref} បានបិទ៖ អតិថិជនបញ្ជាក់ថាបានដោះស្រាយ ({stars}/5)\n\n{text}', en: '✅ {ref} closed: the customer confirmed it is solved ({stars}/5)\n\n{text}', zh: '✅ {ref} 已关闭：客户确认问题已解决（{stars}/5）\n\n{text}' },
   reopened: { km: '🔁 {ref} បើកឡើងវិញ៖ អតិថិជនថាមិនទាន់ដោះស្រាយ\n\n{text}\n\nថ្ងៃកំណត់ថ្មី៖ {due}', en: '🔁 {ref} reopened: the customer says it is not solved\n\n{text}\n\nNew target: {due}', zh: '🔁 {ref} 重新打开：客户表示问题未解决\n\n{text}\n\n新目标日期：{due}' },
-  join: { km: '🙋 {who} សុំចូលក្រុមមតិអតិថិជន។\nសូមបើក Feedback → ក្រុម ដើម្បីអនុម័ត។', en: '🙋 {who} asks to join the feedback team.\nOpen Feedback → Team to approve.', zh: '🙋 {who} 申请加入反馈团队。\n请打开 Feedback → 团队 进行批准。' },
+  join: { km: '🙋 {who} សុំចូលក្រុមមតិអតិថិជន។\n{outlet}\nសូមបើក Feedback → ក្រុម ដើម្បីអនុម័ត។', en: '🙋 {who} asks to join the feedback team.\n{outlet}\nOpen Feedback → Team to approve.', zh: '🙋 {who} 申请加入反馈团队。\n{outlet}\n请打开 Feedback → 团队 进行批准。' },
   action: { km: '🛠 {who} បានកត់ត្រាសកម្មភាពលើ {ref}\n\n{text}', en: '🛠 Action recorded on {ref} by {who}\n\n{text}', zh: '🛠 {who} 在 {ref} 记录了已采取的措施\n\n{text}' },
   internal: { km: '📝 {who} បានសរសេរមតិផ្ទៃក្នុងលើ {ref}\n\n{text}', en: '📝 Internal comment on {ref} by {who}\n\n{text}', zh: '📝 {who} 在 {ref} 添加了内部备注\n\n{text}' },
   assigned: { km: '👤 ឥឡូវនេះអ្នកទទួលខុសត្រូវលើ {ref}\n{category} · {outlet}\n\n{text}\n\nថ្ងៃកំណត់៖ {due}', en: '👤 You are now responsible for {ref}\n{category} · {outlet}\n\n{text}\n\nTarget: {due}', zh: '👤 您现在负责 {ref}\n{category} · {outlet}\n\n{text}\n\n目标日期：{due}' },

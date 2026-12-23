@@ -25,7 +25,7 @@
     at(80); call('admin', 'joinTeam');
     [['staff', 'staff', 'Toul Kork', ''], ['outlet_manager', 'outlet_manager', 'Toul Kork', ''], ['dept_manager', 'dept_manager', '', 'Purchasing'], ['top_management', 'top_management', '', '']]
       .forEach(([k, role, outlet, department]) => { call(k, 'joinTeam'); call('admin', 'saveMember', { id: P[k].id, role, outlet, department, active: true }); });
-    call({ id: '106', name: 'Chenda (sample)', username: '' }, 'joinTeam');
+    call({ id: '106', name: 'Chenda (sample)', username: '' }, 'joinTeam', { outlet: 'Toul Kork' });
 
     // [days ago, outlet, category, message, topic, how far it got, days to solve, stars]
     const S = [

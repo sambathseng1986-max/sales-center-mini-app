@@ -173,18 +173,14 @@ const isTop = me => TOP.includes(me.role);
 function needTeam(me) { if (!isTeam(me)) throw new Error('Only the Baby Outlet team can do this.'); }
 
 /* canSee: outlet managers and staff see only their own outlet's feedback; department managers,
-   management, top management and admins see everything.
-   canWork: may move the case forward. canManage: may also change who is responsible and the target date. */
+   management, top management and admins see everything. Whoever sees a case may work on it.
+   canManage: everyone above outlet staff. May also close and reopen, change who is responsible and the
+   target date, and see the customer's name and contact details. */
 const OUTLET_ROLES = ['staff', 'outlet_manager'];
 function canSee(me, c) {
   return OUTLET_ROLES.includes(me.role) ? !!me.outlet && me.outlet === c.outlet : ROLES.includes(me.role);
 }
-function canWork(me, c) {
-  return canSee(me, c) && (isTop(me) || c.owner_id === me.id || OUTLET_ROLES.includes(me.role) || (!!me.department && me.department === c.department));
-}
-function canManage(me, c) {
-  return isTop(me) || (me.role === 'outlet_manager' && canSee(me, c)) || (me.role === 'dept_manager' && (me.department === c.department || c.owner_id === me.id));
-}
+const canManage = (me, c) => canSee(me, c) && me.role !== 'staff';
 
 /* ---------------- sheet helpers ---------------- */
 function rowsOf(name) {
@@ -236,15 +232,15 @@ function forCustomer(c, events) {
   if (events) o.events = events.filter(e => e.ref === c.ref && PUBLIC_KINDS.includes(e.kind)).map(e => ({ at: e.at, kind: e.kind, status: e.status, text: e.kind === 'status' ? '' : String(e.text) }));
   return o;
 }
-/** Team copy: a private name is shown to management only, contact details to people who manage the case. */
+/** Team copy: managers see the customer's contact details, and the name even if the customer asked to stay private. Outlet staff do not. */
 function forTeam(me, c) {
   return {
     ref: c.ref, at: c.at, outlet: c.outlet, category: c.category, message: c.message, photos: idList(c.photos).length, video: idList(c.video).length,
-    name: c.private && !isTop(me) ? '' : c.name, private: c.private,
-    contact: canManage(me, c) && (!c.private || isTop(me)) ? { phone: c.phone, username: c.username, id: c.customer_id } : null,
+    name: c.private && !canManage(me, c) ? '' : c.name, private: c.private,
+    contact: canManage(me, c) ? { phone: c.phone, username: c.username, id: c.customer_id } : null,
     status: c.status, priority: c.priority, department: c.department, owner_id: c.owner_id, due: c.due, topic: c.topic,
     updated_at: c.updated_at, resolved_at: c.resolved_at, closed_at: c.closed_at, rating: c.rating, reopened: c.reopened,
-    canWork: canWork(me, c), canManage: canManage(me, c)
+    canManage: canManage(me, c)
   };
 }
 const idList = v => String(v || '').split(',').filter(Boolean);
@@ -459,14 +455,9 @@ function joinTeam(me, r) {
 }
 
 /* ---------------- team actions ---------------- */
-function workable(me, ref) {
-  const c = seenCase(me, ref);
-  if (!canWork(me, c)) throw new Error('Only the responsible outlet, department or person can do this. You can still add an internal comment.');
-  return c;
-}
 /** The note is for the team. Customers are not messaged; they see the new status if they open the app. */
 function setStatus(me, r) {
-  const c = workable(me, r.ref), text = clip(r.text, 2000);
+  const c = seenCase(me, r.ref), text = clip(r.text, 2000);
   if (!STATUSES.includes(r.status) || r.status === 'New') throw new Error('Choose a status.');
   if (r.status === c.status) throw new Error('The case already has this status.');
   if ((r.status === 'Closed' || c.status === 'Closed') && !canManage(me, c)) throw new Error('Only a manager can close or reopen a case.');
@@ -486,10 +477,8 @@ function setStatus(me, r) {
 function addEvent(me, r) {
   const text = clip(r.text, 2000);
   if (!text) throw new Error('Write something first.');
-  let c;
-  if (r.kind === 'internal') c = seenCase(me, r.ref); // everyone who sees the case may comment
-  else if (r.kind === 'public' || r.kind === 'action') c = workable(me, r.ref);
-  else throw new Error('Unknown update type.');
+  if (!['internal', 'public', 'action'].includes(r.kind)) throw new Error('Unknown update type.');
+  const c = seenCase(me, r.ref);
   addEv(c.ref, r.kind, text, me);
   c.updated_at = stamp(); saveRow('Cases', c);
   if (r.kind === 'public') tellCustomer(c, MSG.update, text);
@@ -498,7 +487,7 @@ function addEvent(me, r) {
 }
 /** The first time a category is set, the department, target date and priority follow it, unless they are changed in the same save. */
 function assign(me, r) {
-  const c = workable(me, r.ref), members = team(), changes = [];
+  const c = seenCase(me, r.ref), members = team(), changes = [];
   const nameOf = id => (members.find(m => m.id === id) || { name: 'nobody' }).name;
   const set = (k, v, label, show) => { if (v !== undefined && v !== c[k]) { changes.push(`${label}: ${show(c[k])} → ${show(v)}`); c[k] = v; } };
   const plain = v => v || 'none';
@@ -537,7 +526,7 @@ function assign(me, r) {
   return detail(me, c.ref);
 }
 function addTask(me, r) {
-  const c = workable(me, r.ref), text = clip(r.text, 500);
+  const c = seenCase(me, r.ref), text = clip(r.text, 500);
   if (!text) throw new Error('Describe the task.');
   const who = team().find(m => m.id === String(r.assignee_id) && m.active);
   if (!who) throw new Error('Choose who does the task.');
@@ -554,7 +543,6 @@ function toggleTask(me, r) {
   const t = rowsOf('Tasks').find(x => String(x.id) === String(r.id));
   if (!t) throw new Error('Task not found.');
   const c = seenCase(me, t.ref);
-  if (String(t.assignee_id) !== me.id && !canWork(me, c)) throw new Error('This task belongs to someone else.');
   t.assignee_id = String(t.assignee_id); t.done_at = r.done ? stamp() : '';
   saveRow('Tasks', t);
   addEv(c.ref, 'task', (r.done ? 'Task done: ' : 'Task reopened: ') + t.text, me);

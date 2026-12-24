@@ -37,15 +37,13 @@ The responsible person is chosen automatically: the outlet's manager, otherwise 
 
 ## Who can do what
 
-| | Customer | Outlet staff | Outlet / department manager | Management, top management, admin |
-|---|---|---|---|---|
-| See feedback | Own only | Own outlet only | Outlet manager: own outlet only. Department manager: all | All |
-| Internal comment | | Own outlet | Any case they can see | Any case |
-| Status, message to customer, action taken, tasks, topic | | Own outlet | Own outlet or department, or assigned to them | Any case |
-| Change responsible person, department, target date; close or reopen | | | Same as above | Any case |
-| Customer phone number, @username and Telegram ID | | | Same as above, unless the customer asked to stay private | Any case |
-| Name of a customer who asked to stay private | | | | Yes |
-| Approve, switch off and switch on people | | | Outlet manager: staff of own outlet | Admin only: everyone |
+| | Customer | Outlet staff | Outlet manager | Department manager | Management, top management, admin |
+|---|---|---|---|---|---|
+| See feedback, comment, change status, message the customer, record actions, tasks, category, topic | Own feedback: read, reply and rate | Own outlet | Own outlet | All | All |
+| Change responsible person, department, target date; close or reopen | | | Own outlet | All | All |
+| Customer name | | Own outlet, unless the customer asked to stay private | Own outlet, always | All, always | All, always |
+| Customer phone number, @username and Telegram ID | | | Own outlet | All | All |
+| Approve, switch off and switch on people | | | Staff of own outlet | | Admin only: everyone |
 
 Telegram messages and the
 Monitor screen follow the same rule. A case or task cannot be given to someone from another outlet.

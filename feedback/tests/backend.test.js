@@ -100,10 +100,8 @@ test('customers see only their own feedback, and nothing internal', () => {
 test('who may do what in the team; private names', () => {
   const x = withTeam(); x.ok(cust, 'hello', { contact: x.contact(cust, '85512999') });
   const { ref } = x.ok(cust, 'submit', fb({ private: true }));
-  for (const u of [mgr, staff]) { const s = JSON.stringify(x.ok(u, 'case', { ref })); assert.ok(!s.includes('Sok') && !s.includes('85512999') && !s.includes('"50"')); }
-  assert.equal(x.ok(boss, 'case', { ref }).case.name, 'Sok & Co');
-  x.ok(buyer, 'addEvent', { ref, kind: 'internal', text: 'We had this too' }); // sees it, but it is not their department
-  x.no(buyer, 'addEvent', { ref, kind: 'public', text: 'x' }, /responsible/); x.no(buyer, 'setStatus', { ref, status: 'Under Review' }, /responsible/);
+  const hidden = JSON.stringify([x.ok(staff, 'case', { ref }), x.ok(staff, 'bootstrap').cases]); assert.ok(!/Sok|85512999|"50"/.test(hidden)); // staff only
+  for (const u of [mgr, buyer, boss]) { const c = x.ok(u, 'case', { ref }).case; assert.deepEqual([c.name, c.contact.phone, c.private], ['Sok & Co', '+85512999', true]); }
   x.ok(staff, 'setStatus', { ref, status: 'Under Review' });
   x.no(staff, 'setStatus', { ref, status: 'Closed', text: 'x' }, /manager/); x.no(staff, 'assign', { ref, due: '2099-01-01' }, /manager/);
   x.ok(staff, 'assign', { ref, topic: 'Staff attitude' });
@@ -111,6 +109,10 @@ test('who may do what in the team; private names', () => {
   const d = x.ok(mgr, 'assign', { ref, owner_id: '3', due: '2099-01-01' });
   assert.match(d.events.at(-1).text, /Responsible: Manager TK → Staff TK\nTarget date/);
   assert.ok(x.sent.some(m => m.chat_id === '3' && /now responsible/.test(m.text)));
+  // a department manager controls every case, also outside their own department
+  assert.equal(x.ok(buyer, 'case', { ref }).case.department, 'Customer Service');
+  x.ok(buyer, 'assign', { ref, owner_id: '2', due: '2099-02-02' }); x.ok(buyer, 'addTask', { ref, text: 'Call', assignee_id: '3', due: '' });
+  x.ok(buyer, 'addEvent', { ref, kind: 'public', text: 'Hello' }); x.ok(buyer, 'setStatus', { ref, status: 'Closed', text: 'Done' }); x.ok(buyer, 'setStatus', { ref, status: 'In Progress' });
 });
 
 test('from submission to resolution: reopen, then confirm and rate', () => {

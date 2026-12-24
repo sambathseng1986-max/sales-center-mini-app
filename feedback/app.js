@@ -192,7 +192,8 @@ function custPage() {
   return page(c.ref, `${ask}<section class="card"><h2>${T.progress}</h2>${steps(c)}</section>
     <section class="card"><h2>${T.yours}</h2><p class="msg">${esc(c.message)}</p>${photosHtml(c)}<p class="hint" style="margin-top:10px">${esc(outletName(c.outlet))} · ${when(c.at)}</p></section>
     <section class="card"><h2>${T.history}</h2><ul class="line">${c.events.slice().reverse().map(e => `<li class="${esc(e.kind)}"><div class="t"><b>${e.kind === 'customer' ? T.you : e.kind === 'status' ? esc(T.st[e.status]) : 'Baby Outlet'}</b><span>${when(e.at)}</span></div>${e.text ? `<p class="msg">${esc(e.text)}</p>` : ''}</li>`).join('')}</ul></section>
-    ${c.status === 'Closed' ? `<p class="hint center">${T.closedNote}</p>` : `<form class="card" data-form="reply"><label class="f"><span>${T.write}</span><textarea id="d-reply" data-d="reply" maxlength="2000" placeholder="${T.writePh}">${esc(S.draft.reply)}</textarea></label><button class="btn" type="submit">${T.sendMsg}</button></form>`}`);
+    ${c.status === 'Closed' ? `<p class="hint center">${T.closedNote}</p>` : !S.draft.writing ? `<div class="two"><button class="btn" data-a="close">${T.finish}</button><button class="btn ghost" data-a="write" data-v="1">${T.write}</button></div>`
+    : `<form class="card" data-form="reply"><label class="f"><span>${T.write}</span><textarea id="d-reply" data-d="reply" maxlength="2000" placeholder="${T.writePh}">${esc(S.draft.reply)}</textarea></label><div class="two"><button type="button" class="btn ghost" data-a="write" data-v="">${T.back}</button><button class="btn" type="submit">${T.sendMsg}</button></div></form>`}`);
 }
 
 /* ---------- sheet (full-screen case) ---------- */
@@ -353,6 +354,7 @@ const ACT = {
   openCase: (v, b) => run(b, () => openCase(v)),
   close: closeSheet,
   zoom: (v, b) => { const im = b.querySelector('img'); if (im) { const x = new Image(); x.src = im.src; x.alt = T.photo; openViewer(x); } },
+  write: v => { S.draft.writing = !!v; showSheet(true); if (v) { $('#d-reply').focus(); $('[data-form=reply]').scrollIntoView({ block: 'center' }); } },
   answer: v => { S.draft.answer = v; showSheet(true); }, star: v => { S.draft.stars = +v; showSheet(true); },
   next: v => { S.draft.status = S.draft.status === v ? '' : v; showSheet(true); }, kind: v => { S.draft.kind = v; showSheet(true); },
   filter: v => { S.filter = v; S.limit = 40; render(); }, more: () => { S.limit += 40; render(); },

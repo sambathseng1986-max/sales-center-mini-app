@@ -29,8 +29,11 @@ the bot only when the team chooses **Message to customer** on a case. Managers c
 directly from the phone number and @username on the case. A customer who opens the app can see the status, and once
 a case is Resolved may rate it or say it is not solved, which reopens it.
 
-The responsible person is chosen automatically: the outlet's manager, otherwise the manager of
-the category's department. If there is neither, the case shows under **Nobody responsible**.
+Customers only choose the outlet (required) and write; photos are optional. The team sets the **category** on the
+case. The first category brings its department and target date with it, and a complaint becomes High priority.
+Before that, a case belongs to Customer Service with 3 days to solve it.
+
+The responsible person is chosen automatically: the outlet's manager, otherwise the manager of Customer Service. If there is neither, the case shows under **Nobody responsible**.
 
 ## Who can do what
 
@@ -44,7 +47,7 @@ the category's department. If there is neither, the case shows under **Nobody re
 | Name of a customer who asked to stay private | | | | Yes |
 | Approve, switch off and switch on people | | | Outlet manager: staff of own outlet | Admin only: everyone |
 
-Feedback that is not about one outlet is shown only to department managers and above. Telegram messages and the
+Telegram messages and the
 Monitor screen follow the same rule. A case or task cannot be given to someone from another outlet.
 
 Customers never see staff names, status notes, internal comments, recorded actions, tasks or target dates.
@@ -85,7 +88,7 @@ When `Code.gs` changes later: paste it again, then Deploy → Manage deployments
 Edit these tabs in the Google Sheet; the app picks the changes up on the next open.
 
 - **Outlets**: name, Khmer name, Chinese name, active
-- **Categories**: name, Khmer name, Chinese name, department that handles it, target days, active
+- **Categories**: name, Khmer name, Chinese name, department that handles it, target days, active (used by the team, not shown to customers)
 - **Departments**: name, Khmer name, Chinese name
 - **Topics**: name, Khmer name, Chinese name (topics feed "Recurring problems")
 

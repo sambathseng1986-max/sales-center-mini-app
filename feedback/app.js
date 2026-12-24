@@ -29,18 +29,15 @@ const STATUSES = ['New', 'Under Review', 'In Progress', 'Resolved', 'Closed'];
 const ROLE = { staff: 'Outlet staff', outlet_manager: 'Outlet manager', dept_manager: 'Department manager', management: 'Management', top_management: 'Top management', admin: 'Admin' };
 const KIND = { status: 'Status', public: 'Message to customer', customer: 'Customer', internal: 'Internal comment', action: 'Action taken', assign: 'Responsibility', task: 'Task' };
 const ICON = {
-  Suggestion: 'M9 18h6M10 21h4M12 3a6 6 0 00-4 10.5c.7.7 1 1.500 1 2.500h6c0-1 .3-1.800 1-2.500A6 6 0 0012 3z', Compliment: 'M12 20s-7-4.400-7-10a4 4 0 017-2.600A4 4 0 0119 10c0 5.600-7 10-7 10z',
-  Complaint: 'M12 9v4M12 17h.01M10.300 4.500L2.500 18a2 2 0 001.700 3h15.600a2 2 0 001.700-3L13.700 4.500a2 2 0 00-3.400 0z', 'Service Issue': 'M16 20v-2a4 4 0 00-4-4H7a4 4 0 00-4 4v2M9.500 10a3.500 3.500 0 100-7 3.500 3.500 0 000 7zM18 8v4M18 15.500h.01',
-  'Product Issue': 'M21 8l-9-5-9 5v8l9 5 9-5V8zM3 8l9 5 9-5M12 13v8', Other: 'M21 12a8 8 0 01-8 8H4l2-3a8 8 0 1115-5zM9 12h.01M13 12h.01M17 12h.01',
   share: 'M21 12a8 8 0 01-8 8H4l2-3a8 8 0 1115-5zM13 9v6M10 12h6', mine: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01', cases: 'M4 13l2.500-8h11L20 13v6H4v-6zM4 13h5l1 2.500h4l1-2.500h5',
   work: 'M9 11l3 3 8-8M20 12v7H4V5h11', monitor: 'M4 20V10M10 20V4M16 20v-7M21 20H3', people: 'M16 20v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M9 10a3.500 3.500 0 100-7 3.500 3.500 0 000 7zM22 20v-2a4 4 0 00-3-3.900M16 3.200a3.500 3.500 0 010 6.600',
   back: 'M15 5l-7 7 7 7', plus: 'M12 5v14M5 12h14'
 };
-const icon = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[n] || ICON.Other}"/></svg>`;
+const icon = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[n]}"/></svg>`;
 const BUBBLE = `<svg viewBox="0 0 220 200" aria-hidden="true"><path d="M112 10c58 0 98 36 98 84s-40 84-98 84c-12 0-23-1-33-4-14 13-34 22-58 24 12-12 19-27 21-43C24 140 14 118 14 94c0-48 40-84 98-84z" fill="#fff"/><path d="M210 94c0 48-40 84-98 84-12 0-23-1-33-4-14 13-34 22-58 24 5-5 9-11 12-17 20-4 34-11 46-21 70 10 116-20 118-88 8 7 13 14 13 22z" fill="#f3e3a4"/><path d="M104 12c-6 12 2 24 14 22 10-2 12-15 3-18-6-2-11 4-7 9" fill="none" stroke="#101418" stroke-width="5" stroke-linecap="round"/><circle cx="80" cy="86" r="8" fill="#101418"/><circle cx="142" cy="86" r="8" fill="#101418"/><circle cx="83" cy="83" r="2.500" fill="#fff"/><circle cx="145" cy="83" r="2.500" fill="#fff"/><ellipse cx="60" cy="108" rx="13" ry="8" fill="#ff9d8a"/><ellipse cx="162" cy="108" rx="13" ry="8" fill="#ff9d8a"/><path d="M88 110c10 20 36 20 46 0z" fill="#101418"/><path d="M99 121c7-5 17-5 24 0-7 5-17 5-24 0z" fill="#ff7a66"/></svg>`;
 
 /* ---------- state ---------- */
-const blankForm = () => ({ category: '', outlet: null, message: '', private: false, photos: [], nonce: String(Date.now()) + Math.random().toString(36).slice(2, 8) });
+const blankForm = () => ({ outlet: null, message: '', private: false, photos: [], nonce: String(Date.now()) + Math.random().toString(36).slice(2, 8) });
 const S = { d: null, tab: 'new', form: Object.assign(blankForm(), store.get(DEMO ? 'none' : 'draft', {})), sent: '', open: null, cust: null, draft: {}, asCustomer: false,
   persona: 'customer', filter: 'Pending', fOutlet: '', q: '', limit: 40, period: 90, mOutlet: '', busy: false };
 const isTeam = () => S.d && S.d.me.role !== 'customer' && !S.asCustomer;
@@ -54,8 +51,8 @@ const dayOf = d => (lang === 'zh' ? `${d.getMonth() + 1}月${d.getDate()}日` : 
 const when = v => { const d = new Date(v); return `${dayOf(d)} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 const day = s => (s ? dayOf(new Date(s.slice(0, 10) + 'T12:00:00')) : t('none'));
 const label = (list, n) => { const o = (list || []).find(x => x.name === n); return (o && lang !== 'en' && o[lang]) || n; };
-const outletName = n => (n ? label(S.d.outlets, n) : isTeam() ? t('No specific outlet') : T.noOutlet);
-const catName = n => label(S.d.categories, n), deptName = n => label(S.d.departments, n), topicName = n => label(S.d.topics, n);
+const outletName = n => label(S.d.outlets, n);
+const catName = n => (n ? label(S.d.categories, n) : t('Not sorted yet')), deptName = n => label(S.d.departments, n), topicName = n => label(S.d.topics, n);
 const person = id => (S.d.team.find(m => m.id === id) || { name: t(id ? 'Former team member' : 'Nobody yet') }).name;
 const pending = c => !['Resolved', 'Closed'].includes(c.status);
 const late = c => pending(c) && !!c.due && c.due < S.d.today;
@@ -109,8 +106,7 @@ function vNew() {
   const f = S.form;
   return `<section class="hero"><div><div><h1>${T.heroT}</h1><p>${T.heroP}</p></div>${BUBBLE}</div></section>
   <form class="card" data-form="submit" novalidate>
-    <fieldset class="f"><legend>${T.category}</legend><div class="cats">${S.d.categories.map(c => `<button type="button" data-a="cat" data-v="${esc(c.name)}" aria-pressed="${f.category === c.name}">${icon(c.name)}${esc(catName(c.name))}</button>`).join('')}</div></fieldset>
-    <label class="f"><span>${T.outlet}</span><select id="f-outlet" data-f="outlet"><option value="?"${f.outlet == null ? ' selected' : ''} disabled>${T.pick}</option>${S.d.outlets.map(o => opt(o.name, outletName(o.name), f.outlet)).join('')}${opt('', T.noOutlet, f.outlet)}</select></label>
+    <label class="f"><span>${T.outlet}</span><select id="f-outlet" data-f="outlet"><option value="?"${f.outlet == null ? ' selected' : ''} disabled>${T.pick}</option>${S.d.outlets.map(o => opt(o.name, outletName(o.name), f.outlet)).join('')}</select></label>
     <label class="f"><span>${T.message}</span><textarea id="f-message" data-f="message" maxlength="3000" placeholder="${T.messagePh}">${esc(f.message)}</textarea></label>
     <div class="f"><span>${T.photos}<small>${T.photosH}</small></span><div class="photos">${f.photos.map((p, i) => `<div><img src="${esc(p)}" alt="${T.photo} ${i + 1}"><button type="button" class="rm" data-a="rmPhoto" data-v="${i}" aria-label="${T.rmPhoto}">×</button></div>`).join('')}${f.photos.length < 4 ? `<label class="add">${icon('plus')}<input type="file" id="f-photos" accept="image/*" multiple aria-label="${T.addPhoto}"></label>` : ''}</div></div>
     <label class="check"><input type="checkbox" id="f-private" data-f="private"${f.private ? ' checked' : ''}><span>${T.private}<small>${T.privateH}</small></span></label>
@@ -149,8 +145,8 @@ function shrink(file) {
 }
 function saveDraft() { if (DEMO) return; const { photos, nonce, ...rest } = S.form; store.set('draft', rest); }
 async function submitForm(btn) {
-  const f = S.form, miss = !f.category ? T.needCat : f.outlet == null ? T.needOutlet : !f.message.trim() ? T.needMsg : '';
-  if (miss) { haptic('error'); toast(miss); (f.category && f.outlet == null ? $('#f-outlet') : f.category ? $('#f-message') : $('.cats button')).focus(); return; }
+  const f = S.form, miss = !f.outlet ? T.needOutlet : !f.message.trim() ? T.needMsg : '';
+  if (miss) { haptic('error'); toast(miss); $(f.outlet ? '#f-message' : '#f-outlet').focus(); return; }
   btn.textContent = T.sending;
   try {
     // Lets the bot write to people who came through a link and never pressed Start.
@@ -165,7 +161,7 @@ async function submitForm(btn) {
 /* ---------- customer: follow feedback ---------- */
 function vMine() {
   if (!S.d.mine.length) return `<div class="empty"><p>${T.none}</p><button class="btn small" style="margin-top:14px" data-a="tab" data-v="new">${T.tabNew}</button></div>`;
-  return `<div class="list">${S.d.mine.map(c => `<button class="case" data-a="openMine" data-v="${esc(c.ref)}"><span class="h"><b>${esc(c.ref)}</b>${tag(c.status)}</span><p>${esc(c.message)}</p><span class="m"><span>${esc(catName(c.category))}</span><span>${esc(outletName(c.outlet))}</span><span>${when(c.at)}</span></span></button>`).join('')}</div>`;
+  return `<div class="list">${S.d.mine.map(c => `<button class="case" data-a="openMine" data-v="${esc(c.ref)}"><span class="h"><b>${esc(c.ref)}</b>${tag(c.status)}</span><p>${esc(c.message)}</p><span class="m"><span>${esc(outletName(c.outlet))}</span><span>${when(c.at)}</span></span></button>`).join('')}</div>`;
 }
 const steps = c => { const n = STATUSES.indexOf(c.status); return `<ol class="steps">${STATUSES.map((s, i) => `<li class="${i <= n ? 'on' : ''}${i === n ? ' now' : ''}"${i === n ? ' aria-current="step"' : ''}>${esc(isTeam() ? t(s) : T.st[s])}</li>`).join('')}</ol>`; };
 const photosHtml = c => c.photos ? `<div class="photos" style="margin-top:12px">${Array.from({ length: c.photos }, (_, i) => `<button class="ph" data-a="zoom" data-photo="${i}" aria-label="${T.photo} ${i + 1}"></button>`).join('')}</div>` : '';
@@ -178,7 +174,7 @@ function custPage() {
       <label class="f" style="text-align:left"><span>${a === 'yes' ? T.rateNote : T.noNote}</span><textarea id="d-answer" data-d="answerText">${esc(S.draft.answerText)}</textarea></label>
       <div class="two"><button type="button" class="btn ghost" data-a="answer" data-v="">${T.back}</button><button class="btn" type="submit">${T.confirm}</button></div></form>`}</section>`;
   return page(c.ref, `${ask}<section class="card"><h2>${T.progress}</h2>${steps(c)}</section>
-    <section class="card"><h2>${T.yours}</h2><p class="msg">${esc(c.message)}</p>${photosHtml(c)}<p class="hint" style="margin-top:10px">${esc(catName(c.category))} · ${esc(outletName(c.outlet))} · ${when(c.at)}</p></section>
+    <section class="card"><h2>${T.yours}</h2><p class="msg">${esc(c.message)}</p>${photosHtml(c)}<p class="hint" style="margin-top:10px">${esc(outletName(c.outlet))} · ${when(c.at)}</p></section>
     <section class="card"><h2>${T.history}</h2><ul class="line">${c.events.slice().reverse().map(e => `<li class="${esc(e.kind)}"><div class="t"><b>${e.kind === 'customer' ? T.you : e.kind === 'status' ? esc(T.st[e.status]) : 'Baby Outlet'}</b><span>${when(e.at)}</span></div>${e.text ? `<p class="msg">${esc(e.text)}</p>` : ''}</li>`).join('')}</ul></section>
     ${c.status === 'Closed' ? `<p class="hint center">${T.closedNote}</p>` : `<form class="card" data-form="reply"><label class="f"><span>${T.write}</span><textarea id="d-reply" data-d="reply" maxlength="2000" placeholder="${T.writePh}">${esc(S.draft.reply)}</textarea></label><button class="btn" type="submit">${T.sendMsg}</button></form>`}`);
 }
@@ -214,14 +210,14 @@ const caseCard = c => `<button class="case" data-a="openCase" data-v="${esc(c.re
   <span class="m"><span>${esc(catName(c.category))}</span><span>${esc(outletName(c.outlet))}</span><span>${c.owner_id ? esc(person(c.owner_id)) : `<span class="bad">${t('Nobody responsible')}</span>`}</span>${pending(c) ? `<span class="${late(c) ? 'bad' : ''}">${t(late(c) ? 'Overdue since {d}' : 'Due {d}', { d: day(c.due) })}</span>` : ''}${c.rating ? `<span>${t('{n}/5 stars', { n: c.rating })}</span>` : ''}</span></button>`;
 const FILTERS = { Pending: pending, Overdue: late, 'Nobody responsible': c => pending(c) && !c.owner_id, 'Waiting to close': c => c.status === 'Resolved', Closed: c => c.status === 'Closed', All: () => true };
 function vCases() {
-  const base = S.d.cases.filter(c => S.fOutlet === '' || (S.fOutlet === '-' ? !c.outlet : c.outlet === S.fOutlet));
+  const base = S.d.cases.filter(c => S.fOutlet === '' || c.outlet === S.fOutlet);
   return `<div class="chips">${Object.keys(FILTERS).map(k => `<button data-a="filter" data-v="${k}" aria-pressed="${S.filter === k}">${t(k)} ${base.filter(FILTERS[k]).length}</button>`).join('')}</div>
     <div class="filters${oneOutlet() ? ' one' : ''}"><input type="search" id="q" placeholder="${t('Search')}" aria-label="${t('Search')}" value="${esc(S.q)}">${outletSelect('c-outlet', S.fOutlet)}</div><div id="caselist">${caseList(base)}</div>`;
 }
 /** Outlet managers and staff only receive their own outlet's cases, so they get no outlet menu. */
 const oneOutlet = () => ['staff', 'outlet_manager'].includes(S.d.me.role);
 const sees = (m, c) => !['staff', 'outlet_manager'].includes(m.role) || m.outlet === c.outlet;
-const outletSelect = (id, cur) => oneOutlet() ? '' : `<select id="${id}" aria-label="${t('Outlet')}">${opt('', t('All outlets'), cur)}${S.d.outlets.map(o => opt(o.name, outletName(o.name), cur)).join('')}${opt('-', t('No specific outlet'), cur)}</select>`;
+const outletSelect = (id, cur) => oneOutlet() ? '' : `<select id="${id}" aria-label="${t('Outlet')}">${opt('', t('All outlets'), cur)}${S.d.outlets.map(o => opt(o.name, outletName(o.name), cur)).join('')}</select>`;
 function caseList(base) {
   const q = S.q.trim().toLowerCase();
   let l = base.filter(FILTERS[S.filter]);
@@ -248,7 +244,7 @@ function casePage() {
     <section class="card"><h2>${t('Responsibility')}</h2>${c.canWork ? `<form data-form="assign">
       <label class="f"><span>${t('Responsible person')}</span><select id="a-owner" name="owner_id"${dis}>${c.owner_id ? '' : opt('', t('Nobody yet'), '')}${S.d.team.filter(m => sees(m, c) || m.id === c.owner_id).map(m => opt(m.id, `${m.name}, ${t(ROLE[m.role])}${m.outlet || m.department ? ' ' + (m.outlet ? outletName(m.outlet) : deptName(m.department)) : ''}`, c.owner_id)).join('')}${c.owner_id && !S.d.team.some(m => m.id === c.owner_id) ? opt(c.owner_id, t('Former team member'), c.owner_id) : ''}</select></label>
       <div class="two"><label class="f"><span>${t('Department')}</span><select id="a-dept" name="department"${dis}>${opts(S.d.departments, c.department)}</select></label><label class="f"><span>${t('Target date')}</span><input type="date" id="a-due" name="due" value="${esc(c.due)}"${dis}></label>
-      <label class="f"><span>${t('Topic')}</span><select id="a-topic" name="topic">${opt('', t('Not set'), c.topic)}${opts(S.d.topics, c.topic)}</select></label><label class="f"><span>${t('Priority')}</span><select id="a-prio" name="priority">${['High', 'Normal', 'Low'].map(p => opt(p, t(p), c.priority)).join('')}</select></label></div>
+      <label class="f"><span>${t('Category')}</span><select id="a-cat" name="category">${c.category ? '' : opt('', t('Not sorted yet'), '')}${opts(S.d.categories, c.category)}</select></label><label class="f"><span>${t('Topic')}</span><select id="a-topic" name="topic">${opt('', t('Not set'), c.topic)}${opts(S.d.topics, c.topic)}</select></label><label class="f"><span>${t('Priority')}</span><select id="a-prio" name="priority">${['High', 'Normal', 'Low'].map(p => opt(p, t(p), c.priority)).join('')}</select></label></div>
       <button class="btn ghost" type="submit">${t('Save')}</button></form>` : `<dl><dt>${t('Responsible person')}</dt><dd>${esc(person(c.owner_id))}</dd><dt>${t('Department')}</dt><dd>${esc(deptName(c.department))}</dd><dt>${t('Target date')}</dt><dd>${day(c.due)}</dd><dt>${t('Topic')}</dt><dd>${esc(topicName(c.topic) || t('Not set'))}</dd></dl>`}</section>
     <section class="card"><h2>${t('Tasks')}</h2><div>${tasks.map(k => taskRow(k, c)).join('') || `<p class="hint">${t('No tasks yet.')}</p>`}</div>
       ${c.canWork ? `<form data-form="task" style="margin-top:12px"><label class="f"><span>${t('New task')}</span><input type="text" id="t-text" data-d="taskText" maxlength="500" value="${esc(D.taskText)}"></label><div class="two"><label class="f"><span>${t('For')}</span><select id="t-who" name="assignee_id">${S.d.team.filter(m => sees(m, c)).map(m => opt(m.id, m.name, S.d.me.id)).join('')}</select></label><label class="f"><span>${t('Due')}</span><input type="date" id="t-due" name="due" value="${esc(pending(c) ? c.due : S.d.today)}"></label></div><button class="btn ghost" type="submit">${t('Add task')}</button></form>` : ''}</section>
@@ -259,7 +255,7 @@ function casePage() {
 const opts = (list, cur) => (cur && !list.some(o => (o.name || o) === cur) ? [cur] : []).concat(list).map(o => (o.name ? opt(o.name, label([o], o.name), cur) : opt(o, o, cur))).join('');
 /** Responsibility and task lines are stored in English in the Sheet and shown in the reader's language. */
 function evText(e) {
-  if (e.kind === 'assign') return e.text.split('\n').map(l => { const m = l.match(/^([\w ]+): (.*) → (.*)$/); if (!m) return l; const v = x => (x === 'none' || x === 'nobody' ? t(x) : m[1] === 'Topic' ? topicName(x) : m[1] === 'Department' ? deptName(x) : m[1] === 'Priority' ? t(x) : m[1] === 'Target date' ? day(x) : x); return `${t(m[1])}: ${v(m[2])} → ${v(m[3])}`; }).join('\n');
+  if (e.kind === 'assign') return e.text.split('\n').map(l => { const m = l.match(/^([\w ]+): (.*) → (.*)$/); if (!m) return l; const v = x => (x === 'none' || x === 'nobody' ? t(x) : m[1] === 'Topic' ? topicName(x) : m[1] === 'Category' ? catName(x) : m[1] === 'Department' ? deptName(x) : m[1] === 'Priority' ? t(x) : m[1] === 'Target date' ? day(x) : x); return `${t(m[1])}: ${v(m[2])} → ${v(m[3])}`; }).join('\n');
   if (e.kind === 'task') { const f = e.text.match(/^Task for (.*?): ([^]*)$/), d = e.text.match(/^(Task done|Task reopened): ([^]*)$/); return f ? `${t('Task for {n}', { n: f[1] })}: ${f[2]}` : d ? `${t(d[1])}: ${d[2]}` : e.text; }
   return e.text;
 }
@@ -277,7 +273,7 @@ function vWork() {
 
 /* ---------- team: monitor ---------- */
 function vMonitor() {
-  const all = S.d.cases.filter(c => S.mOutlet === '' || (S.mOutlet === '-' ? !c.outlet : c.outlet === S.mOutlet));
+  const all = S.d.cases.filter(c => S.mOutlet === '' || c.outlet === S.mOutlet);
   const from = Date.now() - S.period * 864e5, inP = all.filter(c => new Date(c.at) >= from);
   const solved = inP.filter(c => !pending(c)), rated = inP.filter(c => c.rating), days = solved.filter(c => c.resolved_at).map(c => (new Date(c.resolved_at) - new Date(c.at)) / 864e5);
   const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null, f1 = v => v == null ? '–' : v.toFixed(1);
@@ -296,7 +292,7 @@ function vMonitor() {
     <section class="card"><h2>${t('Right now')}</h2><div class="now4">${now('Pending')}${now('Overdue', 1)}${now('Nobody responsible', 1)}${now('Waiting to close')}</div></section>
     <section class="card"><h2>${t('In this period')}</h2><div class="now4">${fig(inP.length, t('Received'))}${fig(inP.length ? Math.round(solved.length / inP.length * 100) + '%' : '–', t('Resolved'))}${fig(f1(avg(days)), t('Days to resolve, average'))}${fig(f1(avg(rated.map(c => c.rating))), t('Customer rating of 5, from {n}', { n: rated.length }))}</div></section>
     <section class="card"><h2>${t('Recurring problems')}</h2><div class="bars">${byTopic.map(([k, l]) => `<button data-a="topic" data-v="${esc(k)}"><span class="l"><b>${esc(topicName(k))}</b><span>${l.length}</span></span><i><u style="width:${l.length / maxT * 100}%"></u></i><span class="hint">${group(l, 'outlet').slice(0, 3).map(([o, x]) => `${esc(outletName(o))} ${x.length}`).join(', ')}</span></button>`).join('') || `<p class="hint">${t('Set a topic on cases to see which problems repeat.')}</p>`}</div>${untagged && byTopic.length ? `<p class="hint">${t('Cases with no topic yet: {n}', { n: untagged })}</p>` : ''}</section>
-    ${oneOutlet() ? '' : `<section class="card"><h2>${t('Pending by outlet')}</h2>${key}<div class="bars" style="margin-top:12px">${byOutlet.map(([k, l]) => `<button data-a="outletDrill" data-v="${esc(k || '-')}"><span class="l"><b>${esc(outletName(k))}</b><span>${lateTxt(l)}</span></span>${split(l, maxO)}</button>`).join('') || `<p class="hint">${t('Nothing pending.')}</p>`}</div></section>`}
+    ${oneOutlet() ? '' : `<section class="card"><h2>${t('Pending by outlet')}</h2>${key}<div class="bars" style="margin-top:12px">${byOutlet.map(([k, l]) => `<button data-a="outletDrill" data-v="${esc(k)}"><span class="l"><b>${esc(outletName(k))}</b><span>${lateTxt(l)}</span></span>${split(l, maxO)}</button>`).join('') || `<p class="hint">${t('Nothing pending.')}</p>`}</div></section>`}
     <section class="card"><h2>${t('Pending by responsible person')}</h2>${key}<div class="bars" style="margin-top:12px">${people.map(([k, l]) => `<div><span class="l"><b>${esc(person(k))}</b><span>${lateTxt(l)}</span></span>${split(l, maxP)}</div>`).join('') || `<p class="hint">${t('Nobody has pending cases.')}</p>`}</div></section>
     <section class="card"><h2>${t('Received by category')}</h2><div class="bars">${byCat.map(([k, l]) => `<div><span class="l"><b>${esc(catName(k))}</b><span>${l.length}</span></span><i><u style="width:${l.length / maxC * 100}%"></u></i></div>`).join('') || `<p class="hint">${t('Nothing received in this period.')}</p>`}</div></section>
     <section class="card"><h2>${t('Received per week')}</h2><div class="cols">${wk.map(w => `<div><b>${w.n}</b><u style="height:${w.n / maxW * 100}px"></u><span>${w.l.getDate()}/${w.l.getMonth() + 1}</span></div>`).join('')}</div></section>`;
@@ -316,7 +312,6 @@ function vPeople() {
 const ACT = {
   tab: v => { S.tab = v; S.sent = ''; render(); scrollTo(0, 0); if (!DEMO) refresh(); },
   side: () => { S.asCustomer = !S.asCustomer; S.tab = ''; render(); scrollTo(0, 0); },
-  cat: (v, b) => { S.form.category = v; saveDraft(); document.querySelectorAll('.cats button').forEach(x => x.setAttribute('aria-pressed', x === b)); },
   rmPhoto: v => { S.form.photos.splice(+v, 1); render(); },
   copy: v => { navigator.clipboard.writeText(v).then(() => toast(T.copied), () => toast(v)); },
   again: () => { S.sent = ''; render(); scrollTo(0, 0); },
@@ -343,7 +338,7 @@ document.addEventListener('input', e => {
   const t = e.target;
   if (t.dataset.f) { S.form[t.dataset.f] = t.type === 'checkbox' ? t.checked : t.value; saveDraft(); }
   else if (t.dataset.d) S.draft[t.dataset.d] = t.value;
-  else if (t.id === 'q') { S.q = t.value; $('#caselist').innerHTML = caseList(S.d.cases.filter(c => S.fOutlet === '' || (S.fOutlet === '-' ? !c.outlet : c.outlet === S.fOutlet))); }
+  else if (t.id === 'q') { S.q = t.value; $('#caselist').innerHTML = caseList(S.d.cases.filter(c => S.fOutlet === '' || c.outlet === S.fOutlet)); }
 });
 document.addEventListener('change', async e => {
   const el = e.target;
@@ -371,7 +366,7 @@ const FORMS = {
     tookMine(await api('confirm', { ref: S.cust.ref, solved: yes, rating: S.draft.stars, text: S.draft.answerText }));
   },
   status: async () => { const r = await api('setStatus', { ref: S.open.case.ref, status: S.draft.status, text: S.draft.statusText }); S.draft.status = S.draft.statusText = ''; took(r); toast(t('Status changed')); },
-  assign: async f => { const d = { ref: S.open.case.ref }; ['owner_id', 'department', 'due', 'topic', 'priority'].forEach(k => { const el = f.elements[k]; if (el && !el.disabled) d[k] = el.value; }); took(await api('assign', d)); toast(t('Saved')); },
+  assign: async f => { const d = { ref: S.open.case.ref }; ['category', 'owner_id', 'department', 'due', 'topic', 'priority'].forEach(k => { const el = f.elements[k]; if (el && !el.disabled) d[k] = el.value; }); took(await api('assign', d)); toast(t('Saved')); },
   task: async f => { const r = await api('addTask', { ref: S.open.case.ref, text: S.draft.taskText, assignee_id: f.elements.assignee_id.value, due: f.elements.due.value }); S.draft.taskText = ''; took(r); toast(t('Task added')); },
   event: async () => { const r = await api('addEvent', { ref: S.open.case.ref, kind: S.draft.kind, text: S.draft.eventText }); S.draft.eventText = ''; took(r); toast(t(S.draft.kind === 'public' ? 'Sent to the customer' : 'Saved')); },
   join: async f => {

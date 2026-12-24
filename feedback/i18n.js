@@ -5,7 +5,7 @@ window.FB_TEXT = {
   CUST: {
     en: {
       heroT: 'We are listening', heroP: 'Tell us what went well or what went wrong. Our team reads every message.',
-      tabNew: 'Share', tabMine: 'My feedback', category: 'What is it about?', outlet: 'Which outlet?', pick: 'Choose an outlet', noOutlet: 'Not about one outlet',
+      tabNew: 'Share', tabMine: 'My feedback', outlet: 'Which outlet?', pick: 'Choose an outlet',
       message: 'Your message', messagePh: 'Write anything you want to tell us', photos: 'Photos', photosH: 'Optional, up to 4', addPhoto: 'Add photo', rmPhoto: 'Remove photo',
       private: 'Keep my name private', privateH: 'Only Baby Outlet management will see your name and phone number.', contactNote: 'Your Telegram name, and your phone number if you share it, are sent with your feedback so we can help you.',
       send: 'Send feedback', sending: 'Sending…', thanks: 'Thank you!', refIs: 'Your reference number', copy: 'Copy number', copied: 'Copied',
@@ -13,13 +13,13 @@ window.FB_TEXT = {
       none: 'You have not sent any feedback yet.', yours: 'Your message', progress: 'Progress', history: 'Updates', you: 'You',
       write: 'Add a message', writePh: 'Write to our team', sendMsg: 'Send message', closedNote: 'This feedback is closed. To tell us something new, please send new feedback.',
       askT: 'Is it solved?', askP: 'Please tell us how we did.', yes: 'Yes, it is solved', no: 'Not yet', rate: 'How happy are you with how we handled it?', rateNote: 'Anything else? (optional)', noNote: 'What is still not right?', confirm: 'Send answer', back: 'Back',
-      needCat: 'Please choose what it is about.', needOutlet: 'Please choose an outlet.', needMsg: 'Please write your message.', needStars: 'Please choose the stars.', badPhoto: 'This photo cannot be opened. Please choose another one.',
+      needOutlet: 'Please choose an outlet.', needMsg: 'Please write your message.', needStars: 'Please choose the stars.', badPhoto: 'This photo cannot be opened. Please choose another one.',
       join: 'I work at Baby Outlet', joinWhere: 'Where do you work?', joinOffice: 'Office, not an outlet', joinSend: 'Send request', waiting: 'Your request to join the team is waiting for approval.', joined: 'Request sent. Your manager will approve you.', offline: 'No connection. Please try again.', photo: 'Photo',
       st: { New: 'Received', 'Under Review': 'Under review', 'In Progress': 'In progress', Resolved: 'Resolved', Closed: 'Closed' }
     },
     km: {
       heroT: 'យើងកំពុងស្ដាប់អ្នក', heroP: 'ប្រាប់យើងពីអ្វីដែលល្អ ឬអ្វីដែលមិនទាន់ល្អ។ ក្រុមការងារយើងអានគ្រប់សារ។',
-      tabNew: 'ផ្ញើមតិ', tabMine: 'មតិរបស់ខ្ញុំ', category: 'តើអំពីអ្វី?', outlet: 'សាខាណា?', pick: 'ជ្រើសរើសសាខា', noOutlet: 'មិនទាក់ទងនឹងសាខាណាមួយទេ',
+      tabNew: 'ផ្ញើមតិ', tabMine: 'មតិរបស់ខ្ញុំ', outlet: 'សាខាណា?', pick: 'ជ្រើសរើសសាខា',
       message: 'សាររបស់អ្នក', messagePh: 'សរសេរអ្វីដែលអ្នកចង់ប្រាប់យើង', photos: 'រូបភាព', photosH: 'មិនចាំបាច់ក៏បាន រហូតដល់ ៤ រូប', addPhoto: 'បន្ថែមរូបភាព', rmPhoto: 'លុបរូបភាព',
       private: 'រក្សាឈ្មោះខ្ញុំជាការសម្ងាត់', privateH: 'មានតែថ្នាក់គ្រប់គ្រង Baby Outlet ប៉ុណ្ណោះដែលឃើញឈ្មោះ និងលេខទូរស័ព្ទរបស់អ្នក។', contactNote: 'ឈ្មោះ Telegram របស់អ្នក និងលេខទូរស័ព្ទ (បើអ្នកចែករំលែក) ត្រូវបានផ្ញើជាមួយមតិ ដើម្បីឱ្យយើងអាចជួយអ្នក។',
       send: 'ផ្ញើមតិ', sending: 'កំពុងផ្ញើ…', thanks: 'សូមអរគុណ!', refIs: 'លេខយោងរបស់អ្នក', copy: 'ចម្លងលេខ', copied: 'បានចម្លង',
@@ -27,13 +27,13 @@ window.FB_TEXT = {
       none: 'អ្នកមិនទាន់បានផ្ញើមតិនៅឡើយទេ។', yours: 'សាររបស់អ្នក', progress: 'ដំណើរការ', history: 'ព័ត៌មានថ្មីៗ', you: 'អ្នក',
       write: 'បន្ថែមសារ', writePh: 'សរសេរទៅក្រុមការងារយើង', sendMsg: 'ផ្ញើសារ', closedNote: 'មតិនេះត្រូវបានបិទ។ បើមានរឿងថ្មី សូមផ្ញើមតិថ្មី។',
       askT: 'តើបានដោះស្រាយហើយឬនៅ?', askP: 'សូមប្រាប់យើងពីលទ្ធផល។', yes: 'បាទ/ចាស បានដោះស្រាយ', no: 'មិនទាន់ទេ', rate: 'តើអ្នកពេញចិត្តនឹងការដោះស្រាយរបស់យើងកម្រិតណា?', rateNote: 'មានអ្វីបន្ថែមទេ? (មិនចាំបាច់ក៏បាន)', noNote: 'តើអ្វីដែលនៅមិនទាន់ត្រឹមត្រូវ?', confirm: 'ផ្ញើចម្លើយ', back: 'ថយក្រោយ',
-      needCat: 'សូមជ្រើសរើសប្រភេទមតិ។', needOutlet: 'សូមជ្រើសរើសសាខា។', needMsg: 'សូមសរសេរសាររបស់អ្នក។', needStars: 'សូមជ្រើសរើសផ្កាយ។', badPhoto: 'មិនអាចបើករូបភាពនេះបានទេ។ សូមជ្រើសរើសរូបផ្សេង។',
+      needOutlet: 'សូមជ្រើសរើសសាខា។', needMsg: 'សូមសរសេរសាររបស់អ្នក។', needStars: 'សូមជ្រើសរើសផ្កាយ។', badPhoto: 'មិនអាចបើករូបភាពនេះបានទេ។ សូមជ្រើសរើសរូបផ្សេង។',
       join: 'ខ្ញុំធ្វើការនៅ Baby Outlet', joinWhere: 'តើអ្នកធ្វើការនៅឯណា?', joinOffice: 'ការិយាល័យ មិនមែនសាខា', joinSend: 'ផ្ញើសំណើ', waiting: 'សំណើចូលក្រុមរបស់អ្នកកំពុងរង់ចាំការអនុម័ត។', joined: 'បានផ្ញើសំណើ។ ប្រធានរបស់អ្នកនឹងអនុម័ត។', offline: 'គ្មានការតភ្ជាប់។ សូមព្យាយាមម្ដងទៀត។', photo: 'រូបភាព',
       st: { New: 'បានទទួល', 'Under Review': 'កំពុងពិនិត្យ', 'In Progress': 'កំពុងដោះស្រាយ', Resolved: 'បានដោះស្រាយ', Closed: 'បានបិទ' }
     },
     zh: {
       heroT: '我们在倾听', heroP: '无论满意还是不满意，都请告诉我们。我们的团队会查看每条留言。',
-      tabNew: '提交反馈', tabMine: '我的反馈', category: '关于什么？', outlet: '哪家门店？', pick: '请选择门店', noOutlet: '与具体门店无关',
+      tabNew: '提交反馈', tabMine: '我的反馈', outlet: '哪家门店？', pick: '请选择门店',
       message: '您的留言', messagePh: '写下您想告诉我们的任何事', photos: '照片', photosH: '选填，最多 4 张', addPhoto: '添加照片', rmPhoto: '删除照片',
       private: '不公开我的姓名', privateH: '只有 Baby Outlet 管理层能看到您的姓名和电话号码。', contactNote: '您的 Telegram 姓名，以及您同意分享的电话号码，会随反馈一起发送，方便我们为您提供帮助。',
       send: '提交反馈', sending: '正在提交…', thanks: '谢谢您！', refIs: '您的查询编号', copy: '复制编号', copied: '已复制',
@@ -41,7 +41,7 @@ window.FB_TEXT = {
       none: '您还没有提交过反馈。', yours: '您的留言', progress: '处理进度', history: '最新动态', you: '您',
       write: '补充留言', writePh: '写给我们的团队', sendMsg: '发送留言', closedNote: '此反馈已关闭。如有新的情况，请提交新的反馈。',
       askT: '问题解决了吗？', askP: '请告诉我们处理得如何。', yes: '是，已解决', no: '还没有', rate: '您对我们的处理满意吗？', rateNote: '还有其他想说的吗？（选填）', noNote: '还有什么问题没有解决？', confirm: '发送', back: '返回',
-      needCat: '请选择反馈类型。', needOutlet: '请选择门店。', needMsg: '请填写留言。', needStars: '请选择星级。', badPhoto: '无法打开这张照片，请选择另一张。',
+      needOutlet: '请选择门店。', needMsg: '请填写留言。', needStars: '请选择星级。', badPhoto: '无法打开这张照片，请选择另一张。',
       join: '我是 Baby Outlet 员工', joinWhere: '您在哪里工作？', joinOffice: '办公室（非门店）', joinSend: '发送申请', waiting: '您的加入申请正在等待批准。', joined: '申请已发送，您的经理会进行审批。', offline: '网络连接失败，请重试。', photo: '照片',
       st: { New: '已收到', 'Under Review': '审核中', 'In Progress': '处理中', Resolved: '已解决', Closed: '已关闭' }
     }
@@ -54,7 +54,7 @@ window.FB_TEXT = {
     'Outlet staff': ['បុគ្គលិកសាខា', '门店员工'], 'Outlet manager': ['ប្រធានសាខា', '门店经理'], 'Department manager': ['ប្រធានផ្នែក', '部门经理'], 'Management': ['ថ្នាក់គ្រប់គ្រង', '管理层'], 'Top management': ['ថ្នាក់ដឹកនាំកំពូល', '高级管理层'], 'Admin': ['អ្នកគ្រប់គ្រងប្រព័ន្ធ', '管理员'],
     'Status': ['ស្ថានភាព', '状态'], 'Message to customer': ['សារទៅអតិថិជន', '给客户的留言'], 'Customer': ['អតិថិជន', '客户'], 'Internal comment': ['មតិផ្ទៃក្នុង', '内部备注'], 'Action taken': ['សកម្មភាពបានធ្វើ', '已采取措施'], 'Responsibility': ['ការទទួលខុសត្រូវ', '负责安排'], 'Task': ['កិច្ចការ', '任务'],
     'Pending': ['មិនទាន់ដោះស្រាយ', '待处理'], 'Overdue': ['ហួសកំណត់', '已逾期'], 'Nobody responsible': ['គ្មានអ្នកទទួលខុសត្រូវ', '无人负责'], 'Waiting to close': ['រង់ចាំបិទ', '等待关闭'], 'All': ['ទាំងអស់', '全部'],
-    'Search': ['ស្វែងរក', '搜索'], 'Outlet': ['សាខា', '门店'], 'All outlets': ['គ្រប់សាខា', '所有门店'], 'No specific outlet': ['មិនជាក់លាក់សាខា', '未指定门店'], 'No cases here.': ['មិនមានករណីនៅទីនេះទេ។', '这里没有反馈单。'], 'Show more ({n})': ['បង្ហាញបន្ថែម ({n})', '显示更多（{n}）'],
+    'Search': ['ស្វែងរក', '搜索'], 'Outlet': ['សាខា', '门店'], 'All outlets': ['គ្រប់សាខា', '所有门店'], 'Not sorted yet': ['មិនទាន់ចាត់ប្រភេទ', '尚未分类'], 'Category': ['ប្រភេទ', '类型'], 'No cases here.': ['មិនមានករណីនៅទីនេះទេ។', '这里没有反馈单。'], 'Show more ({n})': ['បង្ហាញបន្ថែម ({n})', '显示更多（{n}）'],
     'Overdue since {d}': ['ហួសកំណត់តាំងពី {d}', '{d} 起逾期'], 'Due {d}': ['កំណត់ត្រឹម {d}', '{d} 到期'], '{n}/5 stars': ['{n}/5 ផ្កាយ', '{n}/5 星'], 'Nobody yet': ['មិនទាន់មាន', '暂无'], 'Former team member': ['អតីតសមាជិកក្រុម', '前团队成员'], 'none': ['គ្មាន', '无'], 'nobody': ['គ្មាន', '无'],
     'Asked to stay private': ['សុំរក្សាឈ្មោះជាការសម្ងាត់', '要求不公开姓名'], 'Phone': ['ទូរស័ព្ទ', '电话'], 'Visible to managers of this case': ['មានតែប្រធានដែលទទួលខុសត្រូវករណីនេះអាចឃើញ', '仅负责此单的经理可见'], 'Not shared': ['មិនបានចែករំលែក', '未分享'], 'Sent': ['បានផ្ញើ', '提交时间'], 'Rating': ['ការវាយតម្លៃ', '评分'], 'Reopened': ['បើកឡើងវិញ', '重新打开'], '{n} times': ['{n} ដង', '{n} 次'],
     'What was done': ['អ្វីដែលបានធ្វើ', '处理说明'], 'Required. Only the team sees this.': ['ចាំបាច់។ មានតែក្រុមការងារទេដែលឃើញ។', '必填，仅团队可见。'], 'Optional. Only the team sees this.': ['មិនចាំបាច់ក៏បាន។ មានតែក្រុមការងារទេដែលឃើញ។', '选填，仅团队可见。'], 'Change to {s}': ['ប្តូរទៅ «{s}»', '改为“{s}”'],

@@ -29,7 +29,7 @@ the bot only when the team chooses **Message to customer** on a case. Managers c
 directly from the phone number and @username on the case. A customer who opens the app can see the status, and once
 a case is Resolved may rate it or say it is not solved, which reopens it.
 
-Customers only choose the outlet (required) and write; photos are optional. The team sets the **category** on the
+Customers only choose the outlet (required) and write; photos (up to 4) and a video are optional. The team sets the **category** on the
 case. The first category brings its department and target date with it, and a complaint becomes High priority.
 Before that, a case belongs to Customer Service with 3 days to solve it.
 
@@ -69,7 +69,7 @@ no, the app still works and asks once more after they send feedback. The number 
    - `BOT_TOKEN`: the token from step 1
    - `WEBAPP_URL`: `https://sambathseng1986-max.github.io/sales-center-mini-app/feedback/`
 4. **Run the setup.** In the editor choose `setup`, press Run and approve the permissions
-   (Sheets, Drive for photos, sending to Telegram, the daily timer). Then run `setupBot`.
+   (Sheets, Drive for photos and videos, sending to Telegram, the daily timer). Then run `setupBot`.
 5. **Deploy.** Deploy → New deployment → Web app. Execute as: *Me*. Who has access: *Anyone*.
    Copy the URL ending in `/exec`.
 6. **Connect.** Put that URL in `config.js` as `API_URL`, and the bot link (`https://t.me/your_bot`) as `BOT_URL`.
@@ -105,8 +105,11 @@ for the cashier desk.
 
 ## Limits and privacy
 
-- Photos are stored in a private folder in your Google Drive and shown only to the team and that customer.
-- A customer can send 10 submissions a day, with up to 4 photos each.
+- Photos and videos are stored in a private folder in your Google Drive and shown only to the team and that customer.
+- A customer can send 10 submissions a day, with up to 4 photos and 1 video of up to 50 MB each.
+- A video is saved in the folder as several numbered parts, because Apps Script cannot take a large file at once. Watch it in the app,
+  from the case.
+- Videos use your Google storage. A free account has 15 GB, which is about 300 videos of 50 MB.
 - A free Google account allows 30 requests at the same moment and 20,000 Telegram messages a day
   ([Google's limits](https://developers.google.com/apps-script/guides/services/quotas)).
 

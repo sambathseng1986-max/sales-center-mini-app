@@ -31,13 +31,13 @@ const KIND = { status: 'Status', public: 'Message to customer', customer: 'Custo
 const ICON = {
   share: 'M21 12a8 8 0 01-8 8H4l2-3a8 8 0 1115-5zM13 9v6M10 12h6', mine: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01', cases: 'M4 13l2.500-8h11L20 13v6H4v-6zM4 13h5l1 2.500h4l1-2.500h5',
   work: 'M9 11l3 3 8-8M20 12v7H4V5h11', monitor: 'M4 20V10M10 20V4M16 20v-7M21 20H3', people: 'M16 20v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M9 10a3.500 3.500 0 100-7 3.500 3.500 0 000 7zM22 20v-2a4 4 0 00-3-3.900M16 3.200a3.500 3.500 0 010 6.600',
-  back: 'M15 5l-7 7 7 7', plus: 'M12 5v14M5 12h14'
+  back: 'M15 5l-7 7 7 7', plus: 'M12 5v14M5 12h14', image: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.500 9h.01', video: 'M3 6h12v12H3zM15 11l6-4v10l-6-4', play: 'M8 5l11 7-11 7z'
 };
 const icon = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[n]}"/></svg>`;
 const BUBBLE = `<svg viewBox="0 0 220 200" aria-hidden="true"><path d="M112 10c58 0 98 36 98 84s-40 84-98 84c-12 0-23-1-33-4-14 13-34 22-58 24 12-12 19-27 21-43C24 140 14 118 14 94c0-48 40-84 98-84z" fill="#fff"/><path d="M210 94c0 48-40 84-98 84-12 0-23-1-33-4-14 13-34 22-58 24 5-5 9-11 12-17 20-4 34-11 46-21 70 10 116-20 118-88 8 7 13 14 13 22z" fill="#f3e3a4"/><path d="M104 12c-6 12 2 24 14 22 10-2 12-15 3-18-6-2-11 4-7 9" fill="none" stroke="#101418" stroke-width="5" stroke-linecap="round"/><circle cx="80" cy="86" r="8" fill="#101418"/><circle cx="142" cy="86" r="8" fill="#101418"/><circle cx="83" cy="83" r="2.500" fill="#fff"/><circle cx="145" cy="83" r="2.500" fill="#fff"/><ellipse cx="60" cy="108" rx="13" ry="8" fill="#ff9d8a"/><ellipse cx="162" cy="108" rx="13" ry="8" fill="#ff9d8a"/><path d="M88 110c10 20 36 20 46 0z" fill="#101418"/><path d="M99 121c7-5 17-5 24 0-7 5-17 5-24 0z" fill="#ff7a66"/></svg>`;
 
 /* ---------- state ---------- */
-const blankForm = () => ({ outlet: null, message: '', private: false, photos: [], nonce: String(Date.now()) + Math.random().toString(36).slice(2, 8) });
+const blankForm = () => ({ outlet: null, message: '', private: false, photos: [], video: null, nonce: String(Date.now()) + Math.random().toString(36).slice(2, 8) });
 const S = { d: null, tab: 'new', form: Object.assign(blankForm(), store.get(DEMO ? 'none' : 'draft', {})), sent: '', open: null, cust: null, draft: {}, asCustomer: false,
   persona: 'customer', filter: 'Pending', fOutlet: '', q: '', limit: 40, period: 90, mOutlet: '', busy: false };
 const isTeam = () => S.d && S.d.me.role !== 'customer' && !S.asCustomer;
@@ -108,7 +108,7 @@ function vNew() {
   <form class="card" data-form="submit" novalidate>
     <label class="f"><span>${T.outlet}</span><select id="f-outlet" data-f="outlet"><option value="?"${f.outlet == null ? ' selected' : ''} disabled>${T.pick}</option>${S.d.outlets.map(o => opt(o.name, outletName(o.name), f.outlet)).join('')}</select></label>
     <label class="f"><span>${T.message}</span><textarea id="f-message" data-f="message" maxlength="3000" placeholder="${T.messagePh}">${esc(f.message)}</textarea></label>
-    <div class="f"><span>${T.photos}<small>${T.photosH}</small></span><div class="photos">${f.photos.map((p, i) => `<div><img src="${esc(p)}" alt="${T.photo} ${i + 1}"><button type="button" class="rm" data-a="rmPhoto" data-v="${i}" aria-label="${T.rmPhoto}">×</button></div>`).join('')}${f.photos.length < 4 ? `<label class="add">${icon('plus')}<input type="file" id="f-photos" accept="image/*" multiple aria-label="${T.addPhoto}"></label>` : ''}</div></div>
+    <div class="f"><span>${T.photos}<small>${T.photosH}</small></span><div class="photos">${f.photos.map((p, i) => `<div><img src="${esc(p)}" alt="${T.photo} ${i + 1}"><button type="button" class="rm" data-a="rmPhoto" data-v="${i}" aria-label="${T.rmPhoto}">×</button></div>`).join('')}${f.photos.length < 4 ? `<label class="add">${icon('image')}<span>${T.photo}</span><input type="file" id="f-photos" accept="image/*" multiple aria-label="${T.addPhoto}"></label>` : ''}${f.video ? `<div class="vid"><video src="${esc(f.video.url)}#t=0.1" muted playsinline preload="metadata"></video>${icon('play')}<button type="button" class="rm" data-a="rmVideo" aria-label="${T.rmVideo}">×</button></div>` : `<label class="add">${icon('video')}<span>${T.video}</span><input type="file" id="f-video" accept="video/*" aria-label="${T.addVideo}"></label>`}</div></div>
     <label class="check"><input type="checkbox" id="f-private" data-f="private"${f.private ? ' checked' : ''}><span>${T.private}<small>${T.privateH}</small></span></label>
     <button class="btn" type="submit">${T.send}</button>
     <p class="hint center" style="margin-top:12px">${T.contactNote}</p>
@@ -143,7 +143,22 @@ function shrink(file) {
     im.src = url;
   });
 }
-function saveDraft() { if (DEMO) return; const { photos, nonce, ...rest } = S.form; store.set('draft', rest); }
+/* Videos travel in parts, three at a time: each request stays small, and a lost connection only repeats the missing parts. */
+const VIDEO_PART = 4 * 1024 * 1024, VIDEO_MAX = 50 * 1024 * 1024;
+async function eachPart(count, work, progress) {
+  let next = 0, done = 0, failed = false;
+  const line = async () => { while (next < count && !failed) { const i = next++; await work(i); if (!failed) progress(Math.round(++done / count * 100)); } };
+  try { await Promise.all([line(), line(), line()]); } catch (e) { failed = true; throw e; }
+}
+const readPart = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.slice(r.result.indexOf(',') + 1)); r.onerror = () => no(new Error(T.badVideo)); r.readAsDataURL(blob); });
+async function sendVideo(v, nonce, progress) {
+  await eachPart(Math.ceil(v.file.size / VIDEO_PART), async i => {
+    if (!v.ids[i]) v.ids[i] = (await api('videoPart', { nonce, i, data: await readPart(v.file.slice(i * VIDEO_PART, (i + 1) * VIDEO_PART)) })).id;
+  }, progress);
+  return v.ids;
+}
+function dropVideo() { if (S.form.video) URL.revokeObjectURL(S.form.video.url); S.form.video = null; }
+function saveDraft() { if (DEMO) return; const { photos, video, nonce, ...rest } = S.form; store.set('draft', rest); }
 async function submitForm(btn) {
   const f = S.form, miss = !f.outlet ? T.needOutlet : !f.message.trim() ? T.needMsg : '';
   if (miss) { haptic('error'); toast(miss); $(f.outlet ? '#f-message' : '#f-outlet').focus(); return; }
@@ -151,8 +166,9 @@ async function submitForm(btn) {
   try {
     // Lets the bot write to people who came through a link and never pressed Start.
     const popup = IN_TG && has69() && !tgUser.allows_write_to_pm ? new Promise(ok => { try { TG.requestWriteAccess(ok); } catch (e) { ok(); } }) : Promise.resolve();
-    const r = await api('submit', Object.assign({}, f, { lang }));
-    S.sent = r.ref; S.d.mine = r.mine; S.form = blankForm(); saveDraft(); haptic('success'); render(); scrollTo(0, 0);
+    const video = f.video ? await sendVideo(f.video, f.nonce, p => { btn.textContent = T.sending + ' ' + p + '%'; }) : [];
+    const r = await api('submit', Object.assign({}, f, { video, lang }));
+    dropVideo(); S.sent = r.ref; S.d.mine = r.mine; S.form = blankForm(); saveDraft(); haptic('success'); render(); scrollTo(0, 0);
     popup.then(askPhone); // only if the number is still missing; the server adds it to this case
     if (S.d.me.role !== 'customer') load().catch(() => {});
   } catch (e) { btn.textContent = T.send; throw e; }
@@ -164,7 +180,7 @@ function vMine() {
   return `<div class="list">${S.d.mine.map(c => `<button class="case" data-a="openMine" data-v="${esc(c.ref)}"><span class="h"><b>${esc(c.ref)}</b>${tag(c.status)}</span><p>${esc(c.message)}</p><span class="m"><span>${esc(outletName(c.outlet))}</span><span>${when(c.at)}</span></span></button>`).join('')}</div>`;
 }
 const steps = c => { const n = STATUSES.indexOf(c.status); return `<ol class="steps">${STATUSES.map((s, i) => `<li class="${i <= n ? 'on' : ''}${i === n ? ' now' : ''}"${i === n ? ' aria-current="step"' : ''}>${esc(isTeam() ? t(s) : T.st[s])}</li>`).join('')}</ol>`; };
-const photosHtml = c => c.photos ? `<div class="photos" style="margin-top:12px">${Array.from({ length: c.photos }, (_, i) => `<button class="ph" data-a="zoom" data-photo="${i}" aria-label="${T.photo} ${i + 1}"></button>`).join('')}</div>` : '';
+const photosHtml = c => c.photos || c.video ? `<div class="photos" style="margin-top:12px">${Array.from({ length: c.photos }, (_, i) => `<button class="shot" data-a="zoom" data-photo="${i}" aria-label="${T.photo} ${i + 1}"></button>`).join('')}${c.video ? `<button class="shot vid" data-a="playVideo" data-v="${c.video}" aria-label="${T.playVideo}">${icon('play')}<span>${T.video}</span></button>` : ''}</div>` : '';
 const page = (title, body) => `<div class="ph"><div class="bar"><button data-a="close" aria-label="${T.back}">${icon('back')}</button><h1>${esc(title)}</h1></div></div><div class="body">${body}</div>`;
 
 function custPage() {
@@ -180,7 +196,24 @@ function custPage() {
 }
 
 /* ---------- sheet (full-screen case) ---------- */
-const photoCache = {};
+const photoCache = {}, videoCache = {};
+function openViewer(el) {
+  const x = document.createElement('button'); x.className = 'rm'; x.textContent = '×'; x.setAttribute('aria-label', T.close);
+  $('#viewer').replaceChildren(el, x); $('#viewer').hidden = false;
+}
+function closeViewer() { $('#viewer').hidden = true; $('#viewer').replaceChildren(); } // removing a video also stops its sound
+async function playVideo(parts, btn) {
+  const ref = (S.open ? S.open.case : S.cust).ref, label = btn.querySelector('span');
+  if (!videoCache[ref]) {
+    const bytes = []; label.textContent = '0%';
+    try { await eachPart(parts, async i => { bytes[i] = Uint8Array.from(atob((await api('video', { ref, i })).data), c => c.charCodeAt(0)); }, p => { label.textContent = p + '%'; }); }
+    finally { label.textContent = T.video; }
+    videoCache[ref] = URL.createObjectURL(new Blob(bytes, { type: bytes[0][0] === 0x1A ? 'video/webm' : 'video/mp4' }));
+  }
+  if (!btn.isConnected) return; // the case was closed while the video was loading
+  const v = document.createElement('video'); v.controls = v.autoplay = v.playsInline = true; v.onerror = () => { if (v.isConnected) { closeViewer(); toast(T.cantPlay); } };
+  v.src = videoCache[ref]; openViewer(v);
+}
 function showSheet(keep) {
   const y = sheetEl.scrollTop;
   sheetEl.innerHTML = S.open ? casePage() : custPage();
@@ -313,12 +346,13 @@ const ACT = {
   tab: v => { S.tab = v; S.sent = ''; render(); scrollTo(0, 0); if (!DEMO) refresh(); },
   side: () => { S.asCustomer = !S.asCustomer; S.tab = ''; render(); scrollTo(0, 0); },
   rmPhoto: v => { S.form.photos.splice(+v, 1); render(); },
+  rmVideo: () => { dropVideo(); render(); }, playVideo: (v, b) => run(b, () => playVideo(+v, b)),
   copy: v => { navigator.clipboard.writeText(v).then(() => toast(T.copied), () => toast(v)); },
   again: () => { S.sent = ''; render(); scrollTo(0, 0); },
   openMine: (v, b) => run(b, async () => { await openMine(v); if (S.sent) { S.sent = ''; S.tab = 'mine'; } }),
   openCase: (v, b) => run(b, () => openCase(v)),
   close: closeSheet,
-  zoom: (v, b) => { const im = b.querySelector('img'); if (im) { const x = new Image(); x.src = im.src; x.alt = T.photo; $('#viewer').replaceChildren(x); $('#viewer').hidden = false; } },
+  zoom: (v, b) => { const im = b.querySelector('img'); if (im) { const x = new Image(); x.src = im.src; x.alt = T.photo; openViewer(x); } },
   answer: v => { S.draft.answer = v; showSheet(true); }, star: v => { S.draft.stars = +v; showSheet(true); },
   next: v => { S.draft.status = S.draft.status === v ? '' : v; showSheet(true); }, kind: v => { S.draft.kind = v; showSheet(true); },
   filter: v => { S.filter = v; S.limit = 40; render(); }, more: () => { S.limit += 40; render(); },
@@ -328,12 +362,12 @@ const ACT = {
   join: () => { S.joining = !S.joining; render(); const f = $('[data-form=join]'); if (f) f.scrollIntoView({ block: 'center' }); }
 };
 document.addEventListener('click', e => {
-  if (e.target.closest('#viewer')) { $('#viewer').hidden = true; return; }
+  if (e.target.closest('#viewer')) { if (e.target.tagName !== 'VIDEO') closeViewer(); return; }
   const b = e.target.closest('[data-a]');
   if (b) ACT[b.dataset.a](b.dataset.v, b);
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') back(); });
-function back() { if (!$('#viewer').hidden) $('#viewer').hidden = true; else if (!sheetEl.hidden) closeSheet(); }
+function back() { if (!$('#viewer').hidden) closeViewer(); else if (!sheetEl.hidden) closeSheet(); }
 document.addEventListener('input', e => {
   const t = e.target;
   if (t.dataset.f) { S.form[t.dataset.f] = t.type === 'checkbox' ? t.checked : t.value; saveDraft(); }
@@ -349,6 +383,13 @@ document.addEventListener('change', async e => {
   else if (el.id === 'persona') { S.persona = el.value; S.sent = ''; S.asCustomer = false; S.tab = ''; S.fOutlet = S.mOutlet = S.q = ''; S.filter = 'Pending'; if (!sheetEl.hidden) closeSheet(); await load(); render(); scrollTo(0, 0); }
   else if (el.id === 'f-photos') {
     for (const f of Array.from(el.files).slice(0, 4 - S.form.photos.length)) { try { S.form.photos.push(await shrink(f)); } catch (x) { toast(x.message); } }
+    render();
+  } else if (el.id === 'f-video') {
+    const file = el.files[0];
+    if (!file) return;
+    if (file.type && !file.type.startsWith('video/')) toast(T.badVideo);
+    else if (file.size > VIDEO_MAX) toast(T.bigVideo);
+    else S.form.video = { file, url: URL.createObjectURL(file), ids: [] };
     render();
   } else if (el.dataset.task) {
     const inSheet = !sheetEl.hidden;

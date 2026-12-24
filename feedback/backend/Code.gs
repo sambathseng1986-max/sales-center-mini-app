@@ -12,7 +12,7 @@
 
 const TZ = 'Asia/Phnom_Penh';
 const SHEETS = {
-  Cases: ['ref', 'at', 'outlet', 'category', 'message', 'photos', 'name', 'private', 'phone', 'customer_id', 'username', 'lang',
+  Cases: ['ref', 'at', 'outlet', 'category', 'message', 'photos', 'video', 'name', 'private', 'phone', 'customer_id', 'username', 'lang',
     'status', 'priority', 'department', 'owner_id', 'due', 'topic', 'updated_at', 'resolved_at', 'closed_at', 'rating', 'reopened'],
   Customers: ['telegram_id', 'name', 'username', 'phone', 'lang', 'first_seen', 'last_seen'],
   Events: ['id', 'ref', 'at', 'kind', 'status', 'text', 'by', 'by_id'],
@@ -102,7 +102,7 @@ function setupBot() {
 function photoFolder() {
   const id = prop('PHOTO_FOLDER_ID');
   if (id) return DriveApp.getFolderById(id);
-  const f = DriveApp.createFolder('Baby Outlet Feedback photos');
+  const f = DriveApp.createFolder('Baby Outlet Feedback photos and videos');
   PropertiesService.getScriptProperties().setProperty('PHOTO_FOLDER_ID', f.getId());
   return f;
 }
@@ -110,7 +110,8 @@ function photoFolder() {
 /* ---------------- web app ---------------- */
 function doGet() { return out({ ok: true, app: 'Baby Outlet Feedback API' }); }
 
-const READS = { bootstrap, photo, myCase, case: teamCaseDetail };
+// videoPart is here because it changes no sheet: slow uploads must not hold the lock and block other customers.
+const READS = { bootstrap, photo, video, videoPart, myCase, case: teamCaseDetail };
 const WRITES = { submit, reply, confirm, joinTeam, setStatus, addEvent, assign, addTask, toggleTask, saveMember, setLang, hello };
 let outbox = [];
 
@@ -206,7 +207,7 @@ function team() {
 }
 function cases() {
   return rowsOf('Cases').map(c => {
-    ['ref', 'outlet', 'category', 'message', 'photos', 'name', 'phone', 'customer_id', 'username', 'department', 'owner_id', 'topic'].forEach(k => c[k] = String(c[k] == null ? '' : c[k]));
+    ['ref', 'outlet', 'category', 'message', 'photos', 'video', 'name', 'phone', 'customer_id', 'username', 'department', 'owner_id', 'topic'].forEach(k => c[k] = String(c[k] == null ? '' : c[k]));
     c.due = /^\d{4}-\d{2}-\d{2}$/.test(c.due) ? c.due : c.due ? Utilities.formatDate(new Date(c.due), TZ, 'yyyy-MM-dd') : '';
     c.private = isOn(c.private); c.rating = Number(c.rating) || 0; c.reopened = Number(c.reopened) || 0;
     return c;
@@ -231,14 +232,14 @@ function log(me, action, detail) { append('Log', { at: stamp(), telegram_id: me.
 const PUBLIC_KINDS = ['status', 'public', 'customer'];
 /** Customer copy: no staff names, status notes, internal comments, tasks, owner or target date. */
 function forCustomer(c, events) {
-  const o = { ref: c.ref, at: c.at, outlet: c.outlet, message: c.message, photos: photoIds(c).length, status: c.status, updated_at: c.updated_at, rating: c.rating };
+  const o = { ref: c.ref, at: c.at, outlet: c.outlet, message: c.message, photos: idList(c.photos).length, video: idList(c.video).length, status: c.status, updated_at: c.updated_at, rating: c.rating };
   if (events) o.events = events.filter(e => e.ref === c.ref && PUBLIC_KINDS.includes(e.kind)).map(e => ({ at: e.at, kind: e.kind, status: e.status, text: e.kind === 'status' ? '' : String(e.text) }));
   return o;
 }
 /** Team copy: a private name is shown to management only, contact details to people who manage the case. */
 function forTeam(me, c) {
   return {
-    ref: c.ref, at: c.at, outlet: c.outlet, category: c.category, message: c.message, photos: photoIds(c).length,
+    ref: c.ref, at: c.at, outlet: c.outlet, category: c.category, message: c.message, photos: idList(c.photos).length, video: idList(c.video).length,
     name: c.private && !isTop(me) ? '' : c.name, private: c.private,
     contact: canManage(me, c) && (!c.private || isTop(me)) ? { phone: c.phone, username: c.username, id: c.customer_id } : null,
     status: c.status, priority: c.priority, department: c.department, owner_id: c.owner_id, due: c.due, topic: c.topic,
@@ -246,7 +247,7 @@ function forTeam(me, c) {
     canWork: canWork(me, c), canManage: canManage(me, c)
   };
 }
-const photoIds = c => String(c.photos || '').split(',').filter(Boolean);
+const idList = v => String(v || '').split(',').filter(Boolean);
 
 function bootstrap(me) {
   const all = cases(), known = isTeam(me) ? null : customer(me.id);
@@ -298,11 +299,45 @@ function ownCase(me, ref) {
   return c;
 }
 function myCase(me, r) { return { case: forCustomer(ownCase(me, r.ref), rowsOf('Events')) }; }
+/** A photo or video opens for the customer who sent it and for team members who may see the case. */
+function mediaCase(me, ref) { return isTeam(me) && findCase(ref).customer_id !== me.id ? seenCase(me, ref) : ownCase(me, ref); }
+const fileData = id => Utilities.base64Encode(DriveApp.getFileById(id).getBlob().getBytes());
 function photo(me, r) {
-  const c = isTeam(me) && findCase(r.ref).customer_id !== me.id ? seenCase(me, r.ref) : ownCase(me, r.ref);
-  const id = photoIds(c)[Number(r.i)];
+  const id = idList(mediaCase(me, r.ref).photos)[Number(r.i)];
   if (!id) throw new Error('Photo not found.');
-  return { data: 'data:image/jpeg;base64,' + Utilities.base64Encode(DriveApp.getFileById(id).getBlob().getBytes()) };
+  return { data: 'data:image/jpeg;base64,' + fileData(id) };
+}
+
+/* A video is too big for one Apps Script request, so the phone sends it in parts before the feedback itself.
+   The parts stay separate files in the folder, and the app puts them together again to play the video. */
+const VIDEO = { part: 4 * 1024 * 1024, parts: 13, partsPerDay: 100 };
+const videoName = (me, nonce, i) => 'video-' + me.id + '-' + String(nonce).replace(/\W/g, '').slice(0, 40) + '-' + i;
+function videoPart(me, r) {
+  const i = Number(r.i), b64 = String(r.data);
+  if (!(Number.isInteger(i) && i >= 0 && i < VIDEO.parts) || b64.length > VIDEO.part * 4 / 3 + 4) throw new Error('The video is too large.');
+  const cache = CacheService.getScriptCache(), key = 'video:' + me.id, used = Number(cache.get(key)) || 0;
+  if (used >= VIDEO.partsPerDay) throw new Error('Too many videos. Please try again tomorrow.');
+  const bytes = Utilities.base64Decode(b64);
+  if (i === 0 && !isVideo(bytes)) throw new Error('This file is not a video.');
+  cache.put(key, String(used + 1), 21600);
+  return { id: photoFolder().createFile(Utilities.newBlob(bytes, 'application/octet-stream', videoName(me, r.nonce, i))).getId() };
+}
+/** MP4, MOV and 3GP have "ftyp" at byte 4; WebM starts with 1A 45 DF A3. */
+function isVideo(b) {
+  const starts = (at, sign) => sign.every((x, k) => (b[at + k] & 255) === x);
+  return starts(4, [0x66, 0x74, 0x79, 0x70]) || starts(0, [0x1A, 0x45, 0xDF, 0xA3]);
+}
+/** Only parts that this customer uploaded for this same feedback are accepted. */
+function videoIds(me, r) {
+  const ids = (Array.isArray(r.video) ? r.video : []).map(String);
+  const mine = (id, i) => { try { return DriveApp.getFileById(id).getName() === videoName(me, r.nonce, i); } catch (e) { return false; } };
+  if (ids.length > VIDEO.parts || !ids.every(mine)) throw new Error('Video not found.');
+  return ids;
+}
+function video(me, r) {
+  const id = idList(mediaCase(me, r.ref).video)[Number(r.i)];
+  if (!id) throw new Error('Video not found.');
+  return { data: fileData(id) };
 }
 
 /* ---------------- customer actions ---------------- */
@@ -346,13 +381,15 @@ function submit(me, r) {
     return [bytes, i];
   });
 
+  const video = videoIds(me, r);
+
   const ref = nextRef();
   const folder = blobs.length ? photoFolder() : null;
   const ids = blobs.map(([bytes, i]) => folder.createFile(Utilities.newBlob(bytes, 'image/jpeg', ref + '-' + (i + 1) + '.jpg')).getId());
   const members = team().filter(m => m.active);
   const owner = members.find(m => m.role === 'outlet_manager' && m.outlet === outlet) || members.find(m => m.role === 'dept_manager' && m.department === UNSORTED.department);
   const c = {
-    ref, at: stamp(), outlet, category: '', message, photos: ids.join(','), name: me.name, private: !!r.private,
+    ref, at: stamp(), outlet, category: '', message, photos: ids.join(','), video: video.join(','), name: me.name, private: !!r.private,
     phone: (customer(me.id) || { phone: '' }).phone, customer_id: me.id, username: me.username, lang: langOf(r.lang), status: 'New',
     priority: 'Normal', department: UNSORTED.department, owner_id: owner ? owner.id : '', due: dayPlus(UNSORTED.days),
     topic: '', updated_at: stamp(), resolved_at: '', closed_at: '', rating: '', reopened: 0

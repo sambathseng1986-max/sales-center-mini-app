@@ -240,3 +240,22 @@ test('the team sorts feedback: the first category brings its department, target 
   c = x.ok(mgr, 'assign', form({ category: 'Complaint', department: c.department, owner_id: c.owner_id, due: '2099-01-01' })).case;
   assert.deepEqual([c.department, c.due, c.priority], ['Customer Service', '2099-01-01', 'High']);
 });
+
+test('video: sent in parts, played back to the right people only, and checked', () => {
+  const x = withTeam(), b = a => Buffer.from(a).toString('base64'), head = [0, 0, 0, 24, 0x66, 0x74, 0x79, 0x70, 1, 2], nonce = 'v1';
+  const part = (u, i, a, n) => x.ok(u, 'videoPart', { nonce: n || nonce, i, data: b(a) }).id;
+  x.no(cust, 'videoPart', { nonce, i: 0, data: b([1, 2, 3, 4, 5, 6, 7, 8, 9]) }, /not a video/);
+  x.no(cust, 'videoPart', { nonce, i: 13, data: b(head) }, /too large/); x.no(cust, 'videoPart', { nonce, i: 0, data: 'A'.repeat(5700000) }, /too large/);
+  const video = [part(cust, 0, head), part(cust, 1, [200, 7])];
+  x.no(cust2, 'submit', fb({ nonce, video }), /Video not found/); // someone else's upload
+  x.no(cust, 'submit', fb({ nonce: 'v2', video }), /Video not found/); x.no(cust, 'submit', fb({ nonce, video: video.slice().reverse() }), /Video not found/);
+  x.no(cust, 'submit', fb({ nonce, video: ['nope'] }), /Video not found/);
+  const { ref } = x.ok(cust, 'submit', fb({ nonce, video }));
+  for (const u of [cust, mgr, staff, buyer, boss]) assert.deepEqual([0, 1].map(i => x.ok(u, 'video', { ref, i }).data), [b(head), b([200, 7])]);
+  for (const u of [cust2, other]) x.no(u, 'video', { ref, i: 0 }, /not found/);
+  x.no(cust, 'video', { ref, i: 2 }, /Video not found/);
+  assert.equal(x.ok(cust, 'myCase', { ref }).case.video, 2); assert.equal(x.ok(mgr, 'case', { ref }).case.video, 2);
+  assert.equal(x.ok(cust, 'myCase', { ref: x.ok(cust, 'submit', fb()).ref }).case.video, 0);
+  for (let i = 0; i < 98; i++) part(cust, 1, [1]);
+  x.no(cust, 'videoPart', { nonce, i: 1, data: b([1]) }, /Too many videos/);
+});

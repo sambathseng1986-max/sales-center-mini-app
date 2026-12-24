@@ -34,7 +34,7 @@ const SEED = {
   Outlets: [['Toul Kork', 'ទួលគោក', '堆谷 (Toul Kork)'], ['Vimean Ekreach', 'វិមានឯករាជ្យ', '独立碑 (Vimean Ekreach)'], ['St. Kampuchea Krum', 'ផ្លូវកម្ពុជាក្រោម', ''],
     ['St. 271 Wat Sansom Kosal', 'ផ្លូវ ២៧១ វត្តសន្សំកុសល', ''], ['Chouk Meas', 'ឈូកមាស', ''], ['Chroy Changvar', 'ជ្រោយចង្វារ', '水净华 (Chroy Changvar)'], ['Chbar Ampov', 'ច្បារអំពៅ', ''],
     ['Chamkar Doung', 'ចំការដូង', ''], ['Siem Reap', 'សៀមរាប', '暹粒 (Siem Reap)'], ['Krong Takhmau', 'ក្រុងតាខ្មៅ', '大金欧 (Krong Takhmau)'], ['Angkor Phnom Penh', 'អង្គរភ្នំពេញ', ''],
-    ['Veng Sreng', 'វ៉េងស្រេង', ''], ['Koh Norea', 'កោះនរា', ''], ['Stop Bokor', 'ស្តុបបូកគោ', ''], ['Baby Outlet App', 'កម្មវិធី Baby Outlet', 'Baby Outlet 应用']].map(r => r.concat(true)),
+    ['Veng Sreng', 'វ៉េងស្រេង', ''], ['Koh Norea', 'កោះនរា', ''], ['Stop Bokor', 'ស្តុបបូកគោ', '']].map(r => r.concat(true)),
   Categories: [
     ['Suggestion', 'សំណូមពរ', '建议', 'Marketing', 14, true],
     ['Compliment', 'ការសរសើរ', '表扬', 'Operations', 7, true],

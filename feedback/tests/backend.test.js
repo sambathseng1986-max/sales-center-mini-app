@@ -209,7 +209,7 @@ test('outlet managers and staff see only their own outlet; everyone above sees a
   assert.deepEqual(refs(mgr), [sr]); x.ok(cust, 'reply', { ref: tk, text: 'Hello?' }); x.pass(6); x.B.morningReminders();
   assert.ok(!x.sent.some(m => m.chat_id === '2')); assert.ok(x.sent.some(m => m.chat_id === '1' && m.text.includes('Hello?')));
   // a team member's own feedback about another outlet stays readable to them as a customer
-  const own = x.ok(staff, 'submit', fb({ outlet: 'Baby Outlet App' })).ref; x.ok(staff, 'myCase', { ref: own }); x.no(staff, 'case', { ref: own }, /not found/);
+  const own = x.ok(staff, 'submit', fb({ outlet: 'Siem Reap' })).ref; x.ok(staff, 'myCase', { ref: own }); x.no(staff, 'case', { ref: own }, /not found/);
 });
 
 test('outlet manager: full rights in their outlet, including their staff, and nothing outside it', () => {

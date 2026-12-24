@@ -31,26 +31,26 @@
     const S = [
       [62, 'Toul Kork', 'Complaint', 'I waited almost 25 minutes at the cashier on Sunday evening with my baby.', 'Long wait at cashier', 'closed', 3, 4],
       [58, 'Siem Reap', 'Product Issue', 'The milk powder tin was dented when I opened the bag at home.', 'Expired or damaged product', 'closed', 2, 5],
-      [55, 'Baby Outlet App', 'Service Issue', 'My order arrived two days later than promised.', 'Delivery delay', 'closed', 5, 3],
+      [55, 'Chouk Meas', 'Service Issue', 'My order arrived two days later than promised.', 'Delivery delay', 'closed', 5, 3],
       [50, 'Chbar Ampov', 'Suggestion', 'សូមបន្ថែមកន្លែងលេងតូចមួយសម្រាប់កុមារ ពេលឪពុកម្ដាយកំពុងទិញទំនិញ។', 'Parking or facilities', 'closed', 12, 5],
       [44, 'Toul Kork', 'Compliment', 'The staff helped me choose a car seat and carried it to my car. Thank you!', 'Staff praise', 'closed', 1, 5],
       [40, 'Koh Norea', 'Product Issue', '新生儿纸尿裤这周又缺货了。', 'Out of stock', 'closed', 6, 3],
-      [36, 'Baby Outlet App', 'Complaint', 'I received size M diapers but I ordered size L.', 'Wrong or missing item', 'closed', 2, 4],
+      [36, 'Chouk Meas', 'Complaint', 'I received size M diapers but I ordered size L.', 'Wrong or missing item', 'closed', 2, 4],
       [33, 'Vimean Ekreach', 'Service Issue', 'Nobody could tell me how the exchange policy works.', 'Return or exchange', 'closed', 4, 4],
       [29, 'Toul Kork', 'Service Issue', 'Only one cashier open at 6 PM, the line was very long.', 'Long wait at cashier', 'closed', 3, 4],
       [26, 'Chroy Changvar', 'Suggestion', 'Send new promotions by Telegram so we do not miss them.', 'Price or promotion', 'closed', 9, 5],
-      [22, 'Baby Outlet App', 'Service Issue', 'The driver did not call before delivery and I was not home.', 'Delivery delay', 'closed', 3, 4],
+      [22, 'Chouk Meas', 'Service Issue', 'The driver did not call before delivery and I was not home.', 'Delivery delay', 'closed', 3, 4],
       [19, 'Siem Reap', 'Complaint', 'The price on the shelf was different from the price at the cashier.', 'Price or promotion', 'closed', 2, 5],
       [16, 'Krong Takhmau', 'Product Issue', 'The stage 2 formula I always buy is not available.', 'Out of stock', 'closed', 4, 4],
       [13, 'Toul Kork', 'Product Issue', 'The baby bottle leaks from the cap.', 'Product quality', 'resolved', 3],
       [12, 'Koh Norea', 'Product Issue', 'ក្រដាសសើមប្រូម៉ូសិនអស់តាំងពីថ្ងៃដំបូង។', 'Out of stock', 'progress'],
-      [9, 'Baby Outlet App', 'Complaint', 'ការដឹកជញ្ជូនយឺតជាលើកទីពីរហើយ។ សូមពិនិត្យក្រុមដឹកជញ្ជូនផង។', 'Delivery delay', 'progress'],
+      [9, 'Chouk Meas', 'Complaint', 'ការដឹកជញ្ជូនយឺតជាលើកទីពីរហើយ។ សូមពិនិត្យក្រុមដឹកជញ្ជូនផង។', 'Delivery delay', 'progress'],
       [8, 'Chamkar Doung', 'Service Issue', 'បន្ទប់ប្តូរខោទឹកនោមមិនស្អាតទេ។', 'Store cleanliness', 'resolved', 2],
       [7, 'Veng Sreng', 'Product Issue', '找不到 XL 码的拉拉裤。', 'Out of stock', 'review'],
       [6, 'Toul Kork', 'Complaint', 'រង់ចាំយូរនៅបេឡាករម្ដងទៀត។ បេឡាពីរបិទ។', 'Long wait at cashier', 'progress'],
       [4, 'Stop Bokor', 'Suggestion', 'It would be great to have a breastfeeding room.', 'Parking or facilities', 'review'],
       [3, 'Angkor Phnom Penh', 'Service Issue', 'ចំណតពិបាករកនៅចុងសប្ដាហ៍ សូមមានអ្នកជួយ។', 'Parking or facilities', 'review'],
-      [2, 'Baby Outlet App', 'Service Issue', 'The app shows an item in stock but it was cancelled after I paid.', '', 'new'],
+      [2, 'Chouk Meas', 'Service Issue', 'The item was in stock when I called, but not when I arrived.', '', 'new'],
       [1, 'Siem Reap', 'Compliment', 'បុគ្គលិករួសរាយណាស់ ពួកគេចាំឈ្មោះកូនស្រីខ្ញុំ។', '', 'new']
     ];
     const share = (who, phone_number) => call(who, 'hello', { lang: 'km', contact: JSON.stringify({ contact: JSON.stringify({ user_id: who.id, phone_number }) }) });
@@ -80,7 +80,7 @@
     call('outlet_manager', 'setStatus', { ref, status: 'In Progress', text: 'យើងកំពុងប្តូរកាលវិភាគពេលល្ងាច ដើម្បីឱ្យមានអ្នកជួយជានិច្ច។' });
     at(2.5); call('customer', 'reply', { ref, text: 'អរគុណ។ ខ្ញុំនៅតែត្រូវការគ្រឿងរទេះរុញនោះ។' });
     at(2); call('outlet_manager', 'addEvent', { ref, kind: 'public', text: 'គ្រឿងរទេះរុញរបស់អ្នកមានហើយ។ សូមមកយកនៅសាខាទួលគោកគ្រប់ពេល។' });
-    at(11); ref = call('customer', 'submit', { outlet: 'Baby Outlet App', message: 'សូមបង្ហាញថ្ងៃផុតកំណត់នៃម្សៅទឹកដោះគោនៅក្នុងកម្មវិធី។', lang: 'km' }).ref;
+    at(11); ref = call('customer', 'submit', { outlet: 'Vimean Ekreach', message: 'សូមបង្ហាញថ្ងៃផុតកំណត់នៃម្សៅទឹកដោះគោនៅលើធ្នើរ។', lang: 'km' }).ref;
     at(10); call('top_management', 'assign', { ref, category: 'Suggestion', topic: 'Product quality', owner_id: P.top_management.id });
     step(ref, 'In Progress', 'ជាគំនិតល្អ។ យើងកំពុងបន្ថែមវានៅលើទំព័រផលិតផល។');
     at(1); step(ref, 'Resolved', 'ឥឡូវនេះថ្ងៃផុតកំណត់បង្ហាញនៅលើទំព័រម្សៅទឹកដោះគោទាំងអស់។');

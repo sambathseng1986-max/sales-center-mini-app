@@ -49,8 +49,6 @@ const SEED = {
     ['Product quality', 'គុណភាពផលិតផល', '产品质量'], ['Expired or damaged product', 'ផលិតផលផុតកំណត់ ឬខូច', '产品过期或损坏'], ['Wrong or missing item', 'ទំនិញខុស ឬខ្វះ', '错发或漏发商品'], ['Delivery delay', 'ដឹកជញ្ជូនយឺត', '配送延误'],
     ['Return or exchange', 'ប្តូរ ឬសងទំនិញ', '退换货'], ['Store cleanliness', 'អនាម័យហាង', '店内卫生'], ['Parking or facilities', 'ចំណត ឬបរិក្ខារ', '停车或设施'], ['Staff praise', 'សរសើរបុគ្គលិក', '表扬员工']]
 };
-/* Customers do not choose a category. Until the team sets one, a new case has these. */
-const UNSORTED = { department: 'Customer Service', days: 3 };
 const LANGS = ['km', 'en', 'zh'];
 const langOf = v => (LANGS.includes(String(v)) ? String(v) : 'km');
 
@@ -228,7 +226,7 @@ function log(me, action, detail) { append('Log', { at: stamp(), telegram_id: me.
 const PUBLIC_KINDS = ['status', 'public', 'customer'];
 /** Customer copy: no staff names, status notes, internal comments, tasks, owner or target date. */
 function forCustomer(c, events) {
-  const o = { ref: c.ref, at: c.at, outlet: c.outlet, message: c.message, photos: idList(c.photos).length, video: idList(c.video).length, status: c.status, updated_at: c.updated_at, rating: c.rating };
+  const o = { ref: c.ref, at: c.at, outlet: c.outlet, category: c.category, message: c.message, photos: idList(c.photos).length, video: idList(c.video).length, status: c.status, updated_at: c.updated_at, rating: c.rating };
   if (events) o.events = events.filter(e => e.ref === c.ref && PUBLIC_KINDS.includes(e.kind)).map(e => ({ at: e.at, kind: e.kind, status: e.status, text: e.kind === 'status' ? '' : String(e.text) }));
   return o;
 }
@@ -362,7 +360,8 @@ function submit(me, r) {
   const again = r.nonce && cache.get(key); // the phone retried after a lost connection
   if (again) return { ref: again, mine: mineOf(me) };
 
-  const outlet = clip(r.outlet, 80);
+  const cat = categories().find(c => c.name === r.category), outlet = clip(r.outlet, 80);
+  if (!cat) throw new Error('Choose a category.');
   if (!outlets().some(o => o.name === outlet)) throw new Error('Choose an outlet.');
   const message = clip(r.message, 3000);
   if (!message) throw new Error('Please write your feedback.');
@@ -383,11 +382,11 @@ function submit(me, r) {
   const folder = blobs.length ? photoFolder() : null;
   const ids = blobs.map(([bytes, i]) => folder.createFile(Utilities.newBlob(bytes, 'image/jpeg', ref + '-' + (i + 1) + '.jpg')).getId());
   const members = team().filter(m => m.active);
-  const owner = members.find(m => m.role === 'outlet_manager' && m.outlet === outlet) || members.find(m => m.role === 'dept_manager' && m.department === UNSORTED.department);
+  const owner = members.find(m => m.role === 'outlet_manager' && m.outlet === outlet) || members.find(m => m.role === 'dept_manager' && m.department === cat.department);
   const c = {
-    ref, at: stamp(), outlet, category: '', message, photos: ids.join(','), video: video.join(','), name: me.name, private: !!r.private,
+    ref, at: stamp(), outlet, category: cat.name, message, photos: ids.join(','), video: video.join(','), name: me.name, private: !!r.private,
     phone: (customer(me.id) || { phone: '' }).phone, customer_id: me.id, username: me.username, lang: langOf(r.lang), status: 'New',
-    priority: 'Normal', department: UNSORTED.department, owner_id: owner ? owner.id : '', due: dayPlus(UNSORTED.days),
+    priority: cat.name === 'Complaint' ? 'High' : 'Normal', department: cat.department, owner_id: owner ? owner.id : '', due: dayPlus(cat.days),
     topic: '', updated_at: stamp(), resolved_at: '', closed_at: '', rating: '', reopened: 0
   };
   append('Cases', c);
@@ -395,7 +394,7 @@ function submit(me, r) {
   if (r.nonce) cache.put(key, ref, 21600);
 
   tellCustomer(c, MSG.received);
-  const vars = { ref, outlet: c.outlet, text: clip(message, 500), owner: owner ? owner.name : '', department: c.department, due: c.due };
+  const vars = { ref, category: c.category, outlet: c.outlet, text: clip(message, 500), owner: owner ? owner.name : '', department: c.department, due: c.due };
   members.filter(m => (owner && m.id === owner.id) || m.outlet === outlet || (m.role === 'dept_manager' && m.department === c.department) || (!prop('REPORT_CHAT_ID') && TOP.includes(m.role)))
     .forEach(m => say(m, 'newCase', vars, ref));
   sayGroup('newCase', vars);
@@ -485,7 +484,6 @@ function addEvent(me, r) {
   else if (c.owner_id && c.owner_id !== me.id) sayTo(c.owner_id, r.kind, { ref: c.ref, who: me.name, text: clip(text, 500) }, c.ref);
   return detail(me, c.ref);
 }
-/** The first time a category is set, the department, target date and priority follow it, unless they are changed in the same save. */
 function assign(me, r) {
   const c = seenCase(me, r.ref), members = team(), changes = [];
   const nameOf = id => (members.find(m => m.id === id) || { name: 'nobody' }).name;
@@ -494,17 +492,8 @@ function assign(me, r) {
   const before = c.owner_id;
   if (r.topic !== undefined && r.topic && !has(topics(), r.topic)) throw new Error('Choose a topic from the list.');
   if (r.priority !== undefined && !PRIORITIES.includes(r.priority)) throw new Error('Choose a priority.');
-  if (r.category !== undefined && r.category !== c.category) {
-    const cat = categories().find(x => x.name === r.category), first = !c.category;
-    if (!cat) throw new Error('Choose a category.');
-    set('category', cat.name, 'Category', plain);
-    if (first) {
-      const same = k => r[k] === undefined || r[k] === c[k];
-      const follow = { department: same('department') && cat.department, due: same('due') && Utilities.formatDate(new Date(new Date(c.at).getTime() + cat.days * 86400000), TZ, 'yyyy-MM-dd'), priority: same('priority') && cat.name === 'Complaint' && 'High' };
-      const labels = { department: 'Department', due: 'Target date', priority: 'Priority' };
-      Object.keys(follow).forEach(k => { if (follow[k]) { set(k, follow[k], labels[k], plain); r[k] = c[k]; } });
-    }
-  }
+  if (r.category !== undefined && r.category !== c.category && !has(categories(), r.category)) throw new Error('Choose a category.');
+  set('category', r.category, 'Category', plain);
   set('topic', r.topic, 'Topic', plain);
   set('priority', r.priority, 'Priority', plain);
   const moves = [['department', r.department], ['owner_id', r.owner_id], ['due', r.due]].some(([k, v]) => v !== undefined && v !== c[k]);
@@ -585,9 +574,9 @@ const MSG = {
 /* Messages to the team. {name} parts are filled in by fill(). */
 const TEAM_MSG = {
   newCase: {
-    km: '🆕 {ref} · {outlet}\n\n{text}\n\nអ្នកទទួលខុសត្រូវ៖ {owner} ({department})\nថ្ងៃកំណត់៖ {due}',
-    en: '🆕 {ref} · {outlet}\n\n{text}\n\nResponsible: {owner} ({department})\nTarget: {due}',
-    zh: '🆕 {ref} · {outlet}\n\n{text}\n\n负责人：{owner}（{department}）\n目标日期：{due}'
+    km: '🆕 {ref} · {category}\n{outlet}\n\n{text}\n\nអ្នកទទួលខុសត្រូវ៖ {owner} ({department})\nថ្ងៃកំណត់៖ {due}',
+    en: '🆕 {ref} · {category}\n{outlet}\n\n{text}\n\nResponsible: {owner} ({department})\nTarget: {due}',
+    zh: '🆕 {ref} · {category}\n{outlet}\n\n{text}\n\n负责人：{owner}（{department}）\n目标日期：{due}'
   },
   replied: { km: '💬 {ref}៖ អតិថិជនបានឆ្លើយតប\n\n{text}', en: '💬 {ref}: the customer replied\n\n{text}', zh: '💬 {ref}：客户已回复\n\n{text}' },
   confirmed: { km: '✅ {ref} បានបិទ៖ អតិថិជនបញ្ជាក់ថាបានដោះស្រាយ ({stars}/5)\n\n{text}', en: '✅ {ref} closed: the customer confirmed it is solved ({stars}/5)\n\n{text}', zh: '✅ {ref} 已关闭：客户确认问题已解决（{stars}/5）\n\n{text}' },
@@ -606,7 +595,6 @@ const TEAM_MSG = {
   summary: { km: '📋 មតិអតិថិជន {day}\nថ្មីក្នុង ២៤ ម៉ោងចុងក្រោយ៖ {fresh}\nមិនទាន់ដោះស្រាយ៖ {open}\nហួសកំណត់៖ {late}\nគ្មានអ្នកទទួលខុសត្រូវ៖ {nobody}', en: '📋 Customer feedback, {day}\nNew in the last 24 hours: {fresh}\nPending: {open}\nOverdue: {late}\nNobody responsible: {nobody}', zh: '📋 客户反馈 {day}\n过去 24 小时新增：{fresh}\n待处理：{open}\n已逾期：{late}\n无人负责：{nobody}' },
   open: { km: 'បើកករណី', en: 'Open case', zh: '打开反馈单' },
   noOwner: { km: 'មិនទាន់មាន សូមកំណត់', en: 'nobody yet, please assign', zh: '暂无，请指定' },
-  noCategory: { km: 'មិនទាន់ចាត់ប្រភេទ', en: 'Not sorted yet', zh: '尚未分类' },
   office: { km: 'ការិយាល័យ', en: 'Office', zh: '办公室' }
 };
 let names = null; // outlet, category and department names, read once per request
@@ -614,7 +602,6 @@ function fill(key, lang, vars) {
   names = names || { outlet: outlets(), category: categories(), department: departments() };
   const v = Object.assign({}, vars);
   Object.keys(names).forEach(k => { if (k in v) { const o = names[k].find(x => x.name === v[k]); v[k] = (o && lang !== 'en' && o[lang]) || v[k]; } });
-  if (v.category === '') v.category = TEAM_MSG.noCategory[lang];
   if (v.outlet === '') v.outlet = TEAM_MSG.office[lang]; // only access requests come without an outlet
   if (v.owner === '') v.owner = TEAM_MSG.noOwner[lang];
   return TEAM_MSG[key][lang].replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m)).trim();

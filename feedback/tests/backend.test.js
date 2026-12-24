@@ -26,7 +26,7 @@ function boot() {
 }
 const U = (id, first_name) => ({ id, first_name });
 const boss = U(1, 'Boss'), mgr = U(2, 'Manager TK'), staff = U(3, 'Staff TK'), other = U(4, 'Staff SR'), buyer = U(5, 'Purchasing'), cust = U(50, 'Sok & Co'), cust2 = U(51, 'Lina');
-const fb = o => Object.assign({ outlet: 'Toul Kork', message: 'Long wait', lang: 'en' }, o);
+const fb = o => Object.assign({ outlet: 'Toul Kork', category: 'Complaint', message: 'Long wait', lang: 'en' }, o);
 function withTeam() {
   const x = boot();
   x.ok(boss, 'joinTeam', { lang: 'en' });
@@ -61,17 +61,17 @@ test('submit: reference, owner, target date, notifications, no duplicate on retr
   assert.match(a.ref, /^BO-\d{4}-0001$/); assert.equal(a.ref, b.ref);
   assert.equal(x.sheet('Cases').length, 2);
   const c = x.ok(boss, 'case', { ref: a.ref }).case;
-  assert.equal(c.owner_id, '2'); assert.equal(c.department, 'Customer Service'); assert.equal(c.category, '');
+  assert.equal(c.owner_id, '2'); assert.equal(c.department, 'Customer Service'); assert.equal(c.priority, 'High');
   const to = x.sent.map(m => m.chat_id);
   ['50', '2', '3', '1'].forEach(id => assert.ok(to.includes(id), 'message to ' + id));
   assert.ok(!to.includes('4') && !to.includes('5'));
   assert.match(x.sent[0].reply_markup.inline_keyboard[0][0].web_app.url, /\?ref=BO-/);
-  assert.equal(x.ok(boss, 'case', { ref: x.ok(cust, 'submit', fb({ outlet: 'Siem Reap' })).ref }).case.owner_id, ''); // no manager there yet
+  assert.equal(x.ok(boss, 'case', { ref: x.ok(cust, 'submit', fb({ outlet: 'Siem Reap', category: 'Product Issue' })).ref }).case.owner_id, '5');
 });
 
 test('submit: bad input, photo type and daily limit', () => {
   const x = withTeam();
-  x.no(cust, 'submit', fb({ message: '  ' })); x.no(cust, 'submit', fb({ outlet: '' }), /outlet/); x.no(cust, 'submit', fb({ outlet: 'Nowhere' }), /outlet/);
+  x.no(cust, 'submit', fb({ message: '  ' })); x.no(cust, 'submit', fb({ category: '' }), /category/); x.no(cust, 'submit', fb({ category: 'X' }), /category/); x.no(cust, 'submit', fb({ outlet: '' }), /outlet/); x.no(cust, 'submit', fb({ outlet: 'Nowhere' }), /outlet/);
   x.no(cust, 'submit', fb({ photos: ['data:image/jpeg;base64,' + btoa('<svg>')] }), /images/);
   for (let i = 0; i < 10; i++) x.ok(cust, 'submit', fb());
   x.no(cust, 'submit', fb(), /limit/);
@@ -148,9 +148,9 @@ test('languages: Khmer by default, each person gets their own, switching follows
   x.ok(cust, 'submit', fb({ lang: undefined })); assert.match(last('50'), /សូមអរគុណ/); assert.match(last('2'), /Responsible: Manager TK/);
   x.ok(mgr, 'setLang', { lang: 'zh' }); x.ok(staff, 'setLang', { lang: 'nonsense' });
   const { ref } = x.ok(cust, 'submit', fb({ lang: 'zh' }));
-  assert.match(last('50'), /谢谢您/); assert.match(last('2'), /堆谷[\s\S]*负责人：Manager TK（客户服务部）/); assert.match(last('3'), /ទួលគោក/);
+  assert.match(last('50'), /谢谢您/); assert.match(last('2'), /投诉\n堆谷[\s\S]*负责人：Manager TK（客户服务部）/); assert.match(last('3'), /ការត្អូញត្អែរ\nទួលគោក/);
   x.ok(cust, 'setLang', { lang: 'en' }); x.ok(mgr, 'addEvent', { ref, kind: 'public', text: 'Hi' }); assert.match(last('50'), /sent you an update[\s\S]*Hi/);
-  x.ok(boss, 'assign', { ref, category: 'Complaint', owner_id: '3' }); assert.match(last('3'), /ការត្អូញត្អែរ · ទួលគោក/);
+  x.ok(boss, 'assign', { ref, owner_id: '3' }); assert.match(last('3'), /ការត្អូញត្អែរ · ទួលគោក/);
   x.gas._.props.REPORT_CHAT_ID = '-100'; x.ok(cust2, 'submit', fb()); assert.match(last('-100'), /ទួលគោក/);
 });
 
@@ -231,16 +231,12 @@ test('outlet manager: full rights in their outlet, including their staff, and no
   x.ok(mgr, 'saveMember', { id: '3', active: false }); assert.equal(x.ok(staff, 'bootstrap').me.role, 'customer');
 });
 
-test('the team sorts feedback: the first category brings its department, target date and priority', () => {
-  const x = withTeam(), mk = () => x.ok(cust, 'submit', fb()).ref, day = n => new Date(Date.now() + 7 * 36e5 + n * 864e5).toISOString().slice(0, 10);
-  let ref = mk(), c = x.ok(staff, 'case', { ref }).case; assert.equal(c.due, day(3));
-  const form = o => Object.assign({ ref, category: c.category, topic: c.topic, priority: c.priority }, o); // what the screen sends
-  x.no(staff, 'assign', form({ category: 'Nonsense' }), /category/);
-  c = x.ok(staff, 'assign', form({ category: 'Suggestion' })).case; assert.deepEqual([c.category, c.department, c.due, c.priority], ['Suggestion', 'Marketing', day(14), 'Normal']);
-  c = x.ok(staff, 'assign', form({ category: 'Complaint' })).case; assert.deepEqual([c.category, c.department, c.due, c.priority], ['Complaint', 'Marketing', day(14), 'Normal']); // later changes move nothing else
-  ref = mk(); c = x.ok(mgr, 'case', { ref }).case;
-  c = x.ok(mgr, 'assign', form({ category: 'Complaint', department: c.department, owner_id: c.owner_id, due: '2099-01-01' })).case;
-  assert.deepEqual([c.department, c.due, c.priority], ['Customer Service', '2099-01-01', 'High']);
+test('the category sets the department, target date and priority; the team can correct it later', () => {
+  const x = withTeam(), day = n => new Date(Date.now() + 7 * 36e5 + n * 864e5).toISOString().slice(0, 10);
+  const got = c => [c.category, c.department, c.due, c.priority], ref = x.ok(cust, 'submit', fb({ category: 'Suggestion' })).ref;
+  assert.deepEqual(got(x.ok(staff, 'case', { ref }).case), ['Suggestion', 'Marketing', day(14), 'Normal']);
+  x.no(staff, 'assign', { ref, category: 'Nonsense' }, /category/); x.no(staff, 'assign', { ref, category: '' }, /category/);
+  assert.deepEqual(got(x.ok(staff, 'assign', { ref, category: 'Service Issue' }).case), ['Service Issue', 'Marketing', day(14), 'Normal']); // the rest stays as set
 });
 
 test('video: sent in parts, played back to the right people only, and checked', () => {

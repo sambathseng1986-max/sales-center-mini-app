@@ -29,11 +29,11 @@ the bot only when the team chooses **Message to customer** on a case. Managers c
 directly from the phone number and @username on the case. A customer who opens the app can see the status, and once
 a case is Resolved may rate it or say it is not solved, which reopens it.
 
-Customers only choose the outlet (required) and write; photos (up to 4) and a video are optional. The team sets the **category** on the
-case. The first category brings its department and target date with it, and a complaint becomes High priority.
-Before that, a case belongs to Customer Service with 3 days to solve it.
+Customers choose what it is about, choose the outlet and write. All three are required; photos (up to 4) and a
+video are optional. The **category** they choose sets the department and target date, and a complaint gets High
+priority. The team can correct the category on the case.
 
-The responsible person is chosen automatically: the outlet's manager, otherwise the manager of Customer Service. If there is neither, the case shows under **Nobody responsible**.
+The responsible person is chosen automatically: the outlet's manager, otherwise the manager of the category's department. If there is neither, the case shows under **Nobody responsible**.
 
 ## Who can do what
 
@@ -86,7 +86,7 @@ When `Code.gs` changes later: paste it again, then Deploy → Manage deployments
 Edit these tabs in the Google Sheet; the app picks the changes up on the next open.
 
 - **Outlets**: name, Khmer name, Chinese name, active
-- **Categories**: name, Khmer name, Chinese name, department that handles it, target days, active (used by the team, not shown to customers)
+- **Categories**: name, Khmer name, Chinese name, department that handles it, target days, active
 - **Departments**: name, Khmer name, Chinese name
 - **Topics**: name, Khmer name, Chinese name (topics feed "Recurring problems")
 

@@ -48,6 +48,8 @@ The responsible person is chosen automatically: the outlet's manager, otherwise 
 Telegram messages and the
 Monitor screen follow the same rule. A case or task cannot be given to someone from another outlet.
 
+The admin can read these rules in the app: **ក្រុម** (Team) tab → **វិធាន** (Rules).
+
 Customers never see staff names, status notes, internal comments, recorded actions, tasks or target dates.
 
 ## Customer details

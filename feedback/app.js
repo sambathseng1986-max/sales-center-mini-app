@@ -16,7 +16,7 @@ const store = {
 };
 
 /* ---------- languages: words are in i18n.js ---------- */
-const { LANGS, CUST, TR } = window.FB_TEXT;
+const { LANGS, CUST, TR, RULES } = window.FB_TEXT;
 const tgUser = (IN_TG && TG.initDataUnsafe && TG.initDataUnsafe.user) || {};
 let lang = store.get('lang', 'km');
 if (!LANGS[lang]) lang = 'km';
@@ -337,9 +337,16 @@ function vMonitor() {
 }
 
 /* ---------- admin: team members ---------- */
+function rulesHtml() {
+  const R = RULES[lang], part = (k, v) => v && `<dt>${k}</dt><dd>${esc(v)}</dd>`;
+  return `<details class="card rules" id="rules"><summary><b>${R.title}</b><span>${R.sub}</span></summary>
+    ${Object.entries(R.roles).map(([k, [sees, can, cannot]]) => `<h3>${t(ROLE[k] || 'Customer')}</h3><dl>${part(R.sees, sees)}${part(R.can, can)}${part(R.cannot, cannot)}</dl>`).join('')}
+    <h3>${R.every}</h3><ol>${R.list.map(x => `<li>${esc(x)}</li>`).join('')}</ol>
+    <h3>${R.times}</h3><p class="hint">${R.timesP}</p><dl>${S.d.categories.map(c => `<dt>${esc(catName(c.name))}</dt><dd>${esc(deptName(c.department))}, ${R.days.replace('{n}', c.days)}</dd>`).join('')}</dl></details>`;
+}
 function vPeople() {
   const m = S.d.members.slice().sort((a, b) => a.active - b.active);
-  return `<p class="hint" style="margin-bottom:12px">${t('Colleagues open the bot, tap Feedback, then "{j}" at the bottom. They appear here for you to approve.', { j: T.join })}</p><div class="list">${m.map(p => `<form class="card" data-form="member" data-id="${esc(p.id)}" style="margin:0"><h2>${esc(p.name)} ${p.active ? '' : `<span class="tag ${p.role ? '' : 's0'}">${t(p.role ? 'Switched off' : 'New request')}</span>`}</h2>
+  return `${S.d.me.role === 'admin' ? rulesHtml() : ''}<p class="hint" style="margin-bottom:12px">${t('Colleagues open the bot, tap Feedback, then "{j}" at the bottom. They appear here for you to approve.', { j: T.join })}</p><div class="list">${m.map(p => `<form class="card" data-form="member" data-id="${esc(p.id)}" style="margin:0"><h2>${esc(p.name)} ${p.active ? '' : `<span class="tag ${p.role ? '' : 's0'}">${t(p.role ? 'Switched off' : 'New request')}</span>`}</h2>
     ${S.d.me.role !== 'admin' ? '' : `<label class="f"><span>${t('Role')}</span><select id="r-${esc(p.id)}" name="role">${opt('', t('Choose a role'), p.role)}${Object.entries(ROLE).map(([k, l]) => opt(k, t(l), p.role)).join('')}</select></label>
     <div class="two"><label class="f"><span>${t('Outlet')}<small>${t('Staff and outlet managers')}</small></span><select id="o-${esc(p.id)}" name="outlet">${opt('', t('None'), p.outlet)}${opts(S.d.outlets, p.outlet)}</select></label>
     <label class="f"><span>${t('Department')}<small>${t('Department managers')}</small></span><select id="d-${esc(p.id)}" name="department">${opt('', t('None'), p.department)}${opts(S.d.departments, p.department)}</select></label></div>`}

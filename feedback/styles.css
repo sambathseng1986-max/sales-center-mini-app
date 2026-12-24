@@ -168,3 +168,9 @@ nav#tabs button[aria-current=page] svg{fill:var(--sun);stroke:light-dark(#101418
 #toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-size:15px;font-weight:600;z-index:30;width:max-content;max-width:88vw}
 dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:12px 0 0;font-size:15px}
 dt{color:var(--hint)}dd{margin:0;overflow-wrap:anywhere}
+.rules summary{cursor:pointer;min-height:44px;display:grid;grid-template-columns:1fr auto;align-items:center;list-style:none}
+.rules summary::-webkit-details-marker{display:none}
+.rules summary b{font-size:18px}.rules summary span{grid-row:2;color:var(--hint);font-size:15px}
+.rules summary::after{content:'+';grid-area:1/2/3/3;font-size:26px;line-height:1}.rules[open] summary::after{content:'−'}
+.rules h3{margin:20px 0 0;padding-top:16px;border-top:1px solid var(--line);font-size:16px}
+.rules dl{margin-top:8px}.rules dt{color:var(--hint)}.rules dd{margin:0}.rules ol{margin:8px 0 0;padding-left:22px;font-size:15px}.rules li{margin:6px 0}

@@ -157,9 +157,10 @@ test('languages: Khmer by default, each person gets their own, switching follows
 test('every word on screen and every message exists in all three languages', () => {
   const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8'), w = {};
   new Function('window', read('i18n.js'))(w);
-  const { CUST, TR } = w.FB_TEXT, app = read('app.js'), need = new Set();
+  const { CUST, TR, RULES } = w.FB_TEXT, app = read('app.js'), need = new Set();
   const flat = o => Object.entries(o).flatMap(([k, v]) => (typeof v === 'object' ? flat(v).map(x => k + '.' + x) : v ? [k] : [])).sort();
   assert.deepEqual(flat(CUST.km), flat(CUST.en)); assert.deepEqual(flat(CUST.zh), flat(CUST.en));
+  for (const l of ['km', 'zh']) assert.deepEqual(flat(RULES[l]), flat(RULES.en));
   for (const m of app.matchAll(/\bT\.(\w+)/g)) assert.ok(m[1] in CUST.en, 'T.' + m[1]);
   for (const m of app.matchAll(/\bt\(([^`]*?)(?:, \{|\)[},`;)\s])/g)) for (const q of m[1].matchAll(/'((?:[^'\\]|\\.)+)'/g)) need.add(q[1]);
   for (const m of (CODE + app).matchAll(/new Error\('([^']+)'\)/g)) need.add(m[1]);

@@ -80,3 +80,43 @@ window.FB_TEXT = {
     'Write a message first.': ['សូមសរសេរសារជាមុនសិន។', '请先填写留言。'], 'Write what was done.': ['សូមសរសេរពីអ្វីដែលបានធ្វើ។', '请填写处理说明。'], 'Write something first.': ['សូមសរសេរអ្វីមួយជាមុនសិន។', '请先填写内容。'], 'You cannot remove your own admin role.': ['អ្នកមិនអាចដកសិទ្ធិគ្រប់គ្រងរបស់ខ្លួនឯងបានទេ។', '您不能取消自己的管理员角色。'], 'You have reached the limit of 10 submissions a day. Please try again tomorrow.': ['អ្នកបានផ្ញើគ្រប់ ១០ ដងក្នុងមួយថ្ងៃហើយ។ សូមព្យាយាមម្ដងទៀតនៅថ្ងៃស្អែក។', '您今天已提交 10 次，达到上限，请明天再试。'], 'Request failed': ['មិនបានសម្រេច។ សូមព្យាយាមម្ដងទៀត។', '请求失败，请重试。'], 'Could not load the demo.': ['មិនអាចបើកគំរូបានទេ។', '无法加载示例。']
   }
 };
+
+/* The rules page in the admin's Team tab. Change it together with canSee and canManage in backend/Code.gs. Order of roles: least to most rights. */
+window.FB_TEXT.RULES = {
+  en: {
+    title: 'Rules', sub: 'Who can see and do what', sees: 'Sees', can: 'Can', cannot: 'Cannot', every: 'Rules for every case', times: 'Department and time to solve', timesP: 'Set by the category the customer chooses. Change them in the Categories tab of the Google Sheet.', days: '{n} days',
+    roles: {
+      customer: ['Only their own feedback.', 'Send feedback, add a message, say if it is solved and give stars.', 'See staff names, internal comments, tasks or target dates.'],
+      staff: ['Only their own outlet.', 'Change the status up to Resolved, set category, topic and priority, comment, record actions, add tasks, message the customer.', 'Close or reopen a case, change the responsible person, department or target date, or see the customer\'s phone, Telegram or private name.'],
+      outlet_manager: ['Only their own outlet, with customer names and phones.', 'Everything on their outlet\'s cases. Approve or remove their own staff.', 'See other outlets or change roles.'],
+      dept_manager: ['All outlets, with customer names and phones.', 'Everything on every case.', 'Approve people or change roles.'],
+      top_management: ['All outlets, with customer names and phones.', 'Everything on every case. The role Management has the same rights.', 'Approve people or change roles.'],
+      admin: ['All outlets, with customer names and phones.', 'Everything on every case. Approve or remove anyone and give roles.', '']
+    },
+    list: ['Category, outlet and message are required. Up to 4 photos and 1 video are optional.', 'New feedback goes to the manager of the outlet. If there is none, it goes to the manager of the department.', 'A complaint gets High priority.', 'To mark a case Resolved or Closed, write what was done.', 'Only a manager or above closes or reopens a case. A customer can also close it by saying it is solved.', 'If the customer says it is not solved, the case opens again.', 'If a customer asks to keep their name private, only outlet staff cannot see it.', 'The customer gets one thank-you message. After that, only messages your team chooses to send.', 'Every morning at about 8, the responsible people are reminded of cases and tasks that are due or late.', 'When someone leaves, switch off "Has access" for them in this tab.']
+  },
+  km: {
+    title: 'វិធាន', sub: 'អ្នកណាអាចមើល និងធ្វើអ្វីបាន', sees: 'មើលឃើញ', can: 'អាចធ្វើ', cannot: 'មិនអាច', every: 'វិធានសម្រាប់គ្រប់ករណី', times: 'ផ្នែក និងរយៈពេលដោះស្រាយ', timesP: 'កំណត់តាមប្រភេទដែលអតិថិជនជ្រើសរើស។ អាចកែក្នុងផ្ទាំង Categories នៃ Google Sheet។', days: '{n} ថ្ងៃ',
+    roles: {
+      customer: ['មតិរបស់ខ្លួនឯងប៉ុណ្ណោះ។', 'ផ្ញើមតិ បន្ថែមសារ ប្រាប់ថាបានដោះស្រាយឬនៅ និងដាក់ផ្កាយ។', 'មើលឃើញឈ្មោះបុគ្គលិក មតិផ្ទៃក្នុង កិច្ចការ ឬថ្ងៃកំណត់។'],
+      staff: ['សាខារបស់ខ្លួនប៉ុណ្ណោះ។', 'ប្តូរស្ថានភាពរហូតដល់ «បានដោះស្រាយ» កំណត់ប្រភេទ ប្រធានបទ និងអាទិភាព សរសេរមតិ កត់ត្រាសកម្មភាព បន្ថែមកិច្ចការ និងផ្ញើសារទៅអតិថិជន។', 'បិទ ឬបើកករណីឡើងវិញ ប្តូរអ្នកទទួលខុសត្រូវ ផ្នែក ឬថ្ងៃកំណត់ ឬមើលលេខទូរស័ព្ទ Telegram ឬឈ្មោះដែលសុំរក្សាការសម្ងាត់។'],
+      outlet_manager: ['សាខារបស់ខ្លួនប៉ុណ្ណោះ រួមទាំងឈ្មោះ និងលេខទូរស័ព្ទអតិថិជន។', 'ធ្វើបានទាំងអស់លើករណីរបស់សាខាខ្លួន។ អនុម័ត ឬដកបុគ្គលិករបស់ខ្លួន។', 'មើលសាខាផ្សេង ឬប្តូរតួនាទី។'],
+      dept_manager: ['គ្រប់សាខា រួមទាំងឈ្មោះ និងលេខទូរស័ព្ទអតិថិជន។', 'ធ្វើបានទាំងអស់លើគ្រប់ករណី។', 'អនុម័តមនុស្ស ឬប្តូរតួនាទី។'],
+      top_management: ['គ្រប់សាខា រួមទាំងឈ្មោះ និងលេខទូរស័ព្ទអតិថិជន។', 'ធ្វើបានទាំងអស់លើគ្រប់ករណី។ តួនាទី «ថ្នាក់គ្រប់គ្រង» មានសិទ្ធិដូចគ្នា។', 'អនុម័តមនុស្ស ឬប្តូរតួនាទី។'],
+      admin: ['គ្រប់សាខា រួមទាំងឈ្មោះ និងលេខទូរស័ព្ទអតិថិជន។', 'ធ្វើបានទាំងអស់លើគ្រប់ករណី។ អនុម័ត ឬដកអ្នកណាក៏បាន និងផ្តល់តួនាទី។', '']
+    },
+    list: ['ត្រូវជ្រើសរើសប្រភេទ សាខា និងសរសេរសារ។ រូបភាពរហូតដល់ ៤ និងវីដេអូ ១ មិនចាំបាច់ក៏បាន។', 'មតិថ្មីទៅប្រធានសាខា។ បើគ្មានប្រធានសាខា ទៅប្រធានផ្នែក។', 'ការត្អូញត្អែរទទួលបានអាទិភាពខ្ពស់។', 'ដើម្បីដាក់ «បានដោះស្រាយ» ឬ «បានបិទ» ត្រូវសរសេរអ្វីដែលបានធ្វើ។', 'មានតែប្រធាន ឬថ្នាក់លើទេដែលបិទ ឬបើកករណីឡើងវិញ។ អតិថិជនក៏អាចបិទដោយប្រាប់ថាបានដោះស្រាយ។', 'បើអតិថិជនប្រាប់ថាមិនទាន់ដោះស្រាយ ករណីបើកឡើងវិញ។', 'បើអតិថិជនសុំរក្សាឈ្មោះជាការសម្ងាត់ មានតែបុគ្គលិកសាខាទេដែលមើលមិនឃើញ។', 'អតិថិជនទទួលសារអរគុណតែមួយ។ បន្ទាប់មក មានតែសារដែលក្រុមការងារជ្រើសរើសផ្ញើ។', 'រៀងរាល់ព្រឹកប្រហែលម៉ោង ៨ អ្នកទទួលខុសត្រូវទទួលការរំលឹកអំពីករណី និងកិច្ចការដែលដល់ ឬហួសថ្ងៃកំណត់។', 'ពេលមាននរណាឈប់ធ្វើការ សូមបិទ «មានសិទ្ធិប្រើ» របស់គាត់នៅក្នុងផ្ទាំងនេះ។']
+  },
+  zh: {
+    title: '规则', sub: '谁能看到什么、能做什么', sees: '可查看', can: '可以', cannot: '不可以', every: '适用于所有反馈单的规则', times: '负责部门和处理时限', timesP: '由顾客选择的类型决定，可在 Google 表格的 Categories 标签页中修改。', days: '{n} 天',
+    roles: {
+      customer: ['仅自己的反馈。', '提交反馈、补充留言、确认是否已解决并评分。', '查看员工姓名、内部备注、任务或目标日期。'],
+      staff: ['仅自己的门店。', '将状态改到“已解决”为止，设置类型、主题和优先级，写备注，记录措施，添加任务，给顾客发消息。', '关闭或重新打开反馈单，更改负责人、部门或目标日期，查看顾客电话、Telegram 或不公开的姓名。'],
+      outlet_manager: ['仅自己的门店，包括顾客姓名和电话。', '对本门店的反馈单进行所有操作，批准或移除本店员工。', '查看其他门店或更改角色。'],
+      dept_manager: ['所有门店，包括顾客姓名和电话。', '对所有反馈单进行所有操作。', '批准人员或更改角色。'],
+      top_management: ['所有门店，包括顾客姓名和电话。', '对所有反馈单进行所有操作。“管理层”角色的权限相同。', '批准人员或更改角色。'],
+      admin: ['所有门店，包括顾客姓名和电话。', '对所有反馈单进行所有操作，批准或移除任何人并分配角色。', '']
+    },
+    list: ['类型、门店和留言为必填；最多 4 张照片和 1 个视频为选填。', '新反馈交给门店经理；如果没有门店经理，则交给部门经理。', '投诉为高优先级。', '标记为“已解决”或“已关闭”时，必须写明处理情况。', '只有经理及以上人员可以关闭或重新打开反馈单。顾客确认已解决时也会关闭。', '如果顾客表示尚未解决，反馈单会重新打开。', '如果顾客要求不公开姓名，只有门店员工看不到。', '顾客只会收到一条感谢消息，之后只会收到团队主动发送的消息。', '每天早上 8 点左右，系统会提醒负责人已到期或逾期的反馈单和任务。', '有人离职时，请在此标签页关闭其“有权限”选项。']
+  }
+};

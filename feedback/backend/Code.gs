@@ -5,7 +5,7 @@
  *
  * Script properties (Project Settings → Script properties):
  *   BOT_TOKEN       required. Token of the customer feedback bot, from @BotFather.
- *   WEBAPP_URL      required. The https address where feedback/index.html is hosted.
+ *   WEBAPP_URL      optional. Only if feedback/index.html moves to another address.
  *   REPORT_CHAT_ID  optional. Management group that gets new cases and the morning summary.
  *   GROUP_LANG      optional. Language of the group messages: km (default), en or zh.
  */
@@ -78,17 +78,19 @@ function setup() {
   photoFolder();
   ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'morningReminders').forEach(t => ScriptApp.deleteTrigger(t));
   ScriptApp.newTrigger('morningReminders').timeBased().everyDays(1).atHour(8).inTimezone(TZ).create();
+  if (prop('BOT_TOKEN')) setupBot();
 }
+/** Where the app is published. A WEBAPP_URL script property overrides it. */
+const appUrl = () => prop('WEBAPP_URL') || 'https://sambathseng1986-max.github.io/sales-center-mini-app/feedback/';
 /** Puts the Feedback button in the bot chat and fills in the bot's description. */
 function setupBot() {
-  if (!prop('WEBAPP_URL')) throw new Error('Set the WEBAPP_URL script property first.');
   const about = {
     km: ['ផ្ញើមតិទៅ Baby Outlet និងតាមដានរហូតដល់បានដោះស្រាយ។', 'សូមប្រាប់ Baby Outlet ពីអ្វីដែលអ្នកគិត។ ចុច Start រួចចុចប៊ូតុង Feedback ដើម្បីផ្ញើសំណូមពរ ការសរសើរ ឬបញ្ហា។'],
     en: ['Share feedback with Baby Outlet and follow it until it is solved.', 'Tell Baby Outlet what you think. Tap Start, then the Feedback button, to send a suggestion, compliment or problem.'],
     zh: ['向 Baby Outlet 提交反馈，并跟进直至解决。', '欢迎告诉 Baby Outlet 您的想法。点击 Start，再点击 Feedback 按钮，即可提交建议、表扬或问题。']
   };
   const calls = [
-    ['setChatMenuButton', { menu_button: { type: 'web_app', text: 'Feedback', web_app: { url: prop('WEBAPP_URL') } } }]
+    ['setChatMenuButton', { menu_button: { type: 'web_app', text: 'Feedback', web_app: { url: appUrl() } } }]
   ];
   // Khmer is the default; Telegram shows English or Chinese to people whose phone uses that language.
   LANGS.forEach(l => {
@@ -622,7 +624,7 @@ function tellResponsible(c, key, vars) {
 /** Queues a message. With a ref it gets a button that opens that case (private chats only). */
 function send(chat, text, ref, label) {
   const p = { chat_id: String(chat), text };
-  if (ref && prop('WEBAPP_URL')) p.reply_markup = { inline_keyboard: [[{ text: label, web_app: { url: prop('WEBAPP_URL') + '?ref=' + encodeURIComponent(ref) } }]] };
+  if (ref) p.reply_markup = { inline_keyboard: [[{ text: label, web_app: { url: appUrl() + '?ref=' + encodeURIComponent(ref) } }]] };
   outbox.push(p);
 }
 function flushOutbox() {

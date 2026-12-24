@@ -164,7 +164,6 @@ test('every word on screen and every message exists in all three languages', () 
   for (const m of app.matchAll(/\bT\.(\w+)/g)) assert.ok(m[1] in CUST.en, 'T.' + m[1]);
   for (const m of app.matchAll(/\bt\(([^`]*?)(?:, \{|\)[},`;)\s])/g)) for (const q of m[1].matchAll(/'((?:[^'\\]|\\.)+)'/g)) need.add(q[1]);
   for (const m of (CODE + app).matchAll(/new Error\('([^']+)'\)/g)) need.add(m[1]);
-  need.delete('Set the WEBAPP_URL script property first.'); // only shown in the Apps Script editor
   const missing = [...need].filter(k => /^[A-Z{]/.test(k) && !TR[k]); assert.deepEqual(missing, []);
   for (const [k, v] of Object.entries(TR)) { assert.equal(v.length, 2, k); const ph = s => (s.match(/\{\w+\}/g) || []).sort().join(); v.forEach(s => assert.ok(s && ph(s) === ph(k), k)); }
   for (const m of [...app.matchAll(/const (?:ROLE|KIND) = \{([^}]+)\}/g)]) for (const q of m[1].matchAll(/: '([^']+)'/g)) assert.ok(TR[q[1]], q[1]);

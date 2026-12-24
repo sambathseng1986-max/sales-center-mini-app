@@ -65,11 +65,10 @@ no, the app still works and asks once more after they send feedback. The number 
    "Baby Outlet Feedback", and keep the token private. Do not reuse the sales bot.
 2. **Create the database.** Make a **new** Google Sheet, "Baby Outlet Feedback DB".
    Extensions → Apps Script, delete what is there, paste all of `backend/Code.gs`, save.
-3. **Add the settings.** Project Settings ⚙ → Script properties → Add:
-   - `BOT_TOKEN`: the token from step 1
-   - `WEBAPP_URL`: `https://sambathseng1986-max.github.io/sales-center-mini-app/feedback/`
+3. **Add the bot token.** Project Settings ⚙ → Script properties → Add script property:
+   `BOT_TOKEN`, with the token from step 1 as its value.
 4. **Run the setup.** In the editor choose `setup`, press Run and approve the permissions
-   (Sheets, Drive for photos and videos, sending to Telegram, the daily timer). Then run `setupBot`.
+   (Sheets, Drive for photos and videos, sending to Telegram, the daily timer). It also puts the Feedback button in the bot.
 5. **Deploy.** Deploy → New deployment → Web app. Execute as: *Me*. Who has access: *Anyone*.
    Copy the URL ending in `/exec`.
 6. **Connect.** Put that URL in `config.js` as `API_URL`, and the bot link (`https://t.me/your_bot`) as `BOT_URL`.
@@ -98,7 +97,7 @@ Don't rename the tabs or the header row. Renaming an outlet or category does not
 
 ## QR code for each outlet
 
-In @BotFather set the bot's **Main Mini App** to the same address as `WEBAPP_URL`. Then
+In @BotFather set the bot's **Main Mini App** to `https://sambathseng1986-max.github.io/sales-center-mini-app/feedback/`. Then
 `https://t.me/your_bot?startapp=toul-kork` opens the form with Toul Kork already chosen. The last
 part is the outlet name in small letters with `-` instead of spaces and dots. Turn the link into a QR code
 for the cashier desk.
